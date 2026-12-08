@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プロフィール帳メーカー｜幸せの黄色い列車</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .step-q { font-size: 1.12rem; font-weight: 900; margin-bottom: 4px; }
+  .step-sub { font-size: 0.82rem; font-weight: 700; color: #6b7391; margin-bottom: 14px; }
+  .camp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+  @media (max-width: 520px) { .camp-grid { grid-template-columns: 1fr; } }
+  .camp-card {
+    background: #fff; border: 3px solid #343b57; border-radius: 18px;
+    padding: 18px 14px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 #d5dced; font-family: inherit;
+  }
+  .camp-card.human-card { background: #f3f9ff; }
+  .camp-card.yokai-card { background: #faf5ff; }
+  .camp-svg-wrap { width: 58px; height: 58px; margin: 0 auto 8px; }
+  .camp-name { font-size: 1.12rem; font-weight: 900; color: #343b57; margin-bottom: 4px; }
+  .camp-desc { font-size: 0.78rem; font-weight: 700; color: #5b6380; line-height: 1.45; }
+
+  .tag-input-row { display: flex; align-items: center; background: #fff; border: 2.5px solid #343b57; border-radius: 12px; overflow: hidden; }
+  .tag-hash { background: #f0f4fb; padding: 10px 13px; font-weight: 900; color: #5c76a8; border-right: 2px solid #343b57; }
+  .tag-field { flex: 1; border: none; padding: 10px 12px; font-family: inherit; font-size: 0.92rem; font-weight: 700; color: #343b57; outline: none; min-width: 0; }
+
+  .upload-area { display: flex; align-items: center; gap: 14px; background: #f6f8fc; border: 2.5px dashed #8a95b5; border-radius: 14px; padding: 10px 12px; }
+  .avatar-preview { width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid #343b57; background: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-weight: 900; color: #7c85a3; overflow: hidden; }
+  .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .upload-controls { flex: 1; }
+  .file-btn { display: inline-block; background: #ffe8a3; border: 2px solid #343b57; border-radius: 10px; padding: 5px 13px; font-size: 0.8rem; font-weight: 900; cursor: pointer; }
+  .clear-img-btn { background: #fff; border: 2px solid #343b57; border-radius: 10px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; margin-left: 6px; }
+
+  .option-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .option-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .option-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 520px) { .option-grid.cols-3, .option-grid.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+  .opt-btn { display: flex; align-items: center; gap: 7px; padding: 9px 10px; font-family: inherit; font-size: 0.82rem; font-weight: 700; color: #343b57; background: #fff; border: 2.5px solid #343b57; border-radius: 11px; cursor: pointer; text-align: left; line-height: 1.25; }
+  .opt-btn.selected { background: #ffeaa6; font-weight: 900; }
+  .opt-btn.center-btn { justify-content: center; text-align: center; flex-direction: column; gap: 2px; padding: 8px 6px; }
+  .opt-btn.full-span { grid-column: 1 / -1; margin-top: 2px; padding: 9px; }
+  .opt-sub { font-size: 0.66rem; font-weight: 700; color: #6b7391; }
+  .color-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #343b57; flex-shrink: 0; }
+
+  .binary-list { display: flex; flex-direction: column; gap: 10px; }
+  .binary-row { display: flex; align-items: center; gap: 10px; background: #f6f8fc; border: 2.5px solid #343b57; border-radius: 14px; padding: 9px 12px; }
+  .binary-q-label { width: 62px; font-size: 0.78rem; font-weight: 900; color: #5b6380; flex-shrink: 0; }
+  .binary-btns { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bin-btn { padding: 8px 6px; font-family: inherit; font-size: 0.84rem; font-weight: 700; color: #343b57; background: #ffffff; border: 2px solid #343b57; border-radius: 10px; cursor: pointer; text-align: center; }
+  .bin-btn.selected { background: #ffeaa6; font-weight: 900; box-shadow: 0 2px 0 #343b57; }
+
+  .theme-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+  .theme-chip { padding: 5px 12px; font-family: inherit; font-size: 0.78rem; font-weight: 700; color: #343b57; background: #ffffff; border: 2px solid #343b57; border-radius: 999px; cursor: pointer; }
+  .theme-chip.selected { background: #ffeaa6; font-weight: 900; }
+  .best-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .best-badge { flex-shrink: 0; width: 48px; height: 36px; border-radius: 10px; border: 2.5px solid #343b57; display: flex; align-items: center; justify-content: center; font-size: 0.84rem; font-weight: 900; }
+  .best-badge.b1 { background: #ffea9f; } .best-badge.b2 { background: #e3ebf7; } .best-badge.b3 { background: #f9dcc8; }
+
+  .result-preview-wrap { background: #eef2f8; border: 2.5px solid #343b57; border-radius: 16px; padding: 10px; margin-bottom: 12px; text-align: center; }
+  .result-img { width: 100%; height: auto; border-radius: 10px; display: block; background: #fff; }
+  .save-hint { font-size: 0.78rem; font-weight: 700; color: #5b6380; text-align: center; margin-bottom: 12px; line-height: 1.5; }
+  .btn-download { width: 100%; padding: 13px; font-family: inherit; font-size: 1rem; font-weight: 900; color: #343b57; background: linear-gradient(180deg, #b8f0d0 0%, #8be0b0 100%); border: 3px solid #343b57; border-radius: 14px; cursor: pointer; box-shadow: 0 3px 0 #343b57; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">幸せの黄色い列車</a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">ホーム</a>
+      <a href="world.html" class="nav-link">世界観</a>
+      <a href="event.html" class="nav-link active">イベント</a>
+      <a href="box.html" class="nav-link">匿名箱</a>
+    </div>
+  </div>
+</nav>
+
+<main class="tool-container">
+  <div class="back-bar">
+    <a href="event.html" class="back-link">← イベント一覧にもどる</a>
+  </div>
+
+  <div class="app-shell">
+    <div class="app-shell-head">
+      <span class="page-badge" style="margin-bottom:4px;">PROFILE CARD MAKER</span>
+      <h1 class="page-title" style="font-size:1.45rem; margin-bottom:0;">プロフィール帳メーカー</h1>
+    </div>
+
+    <div class="app-shell-body">
+      <div id="pm-progress-wrap" class="progress-wrap" style="display:none;">
+        <div class="progress-meta">
+          <span id="pm-camp-pill" class="camp-pill"></span>
+          <span id="pm-step-count"></span>
+        </div>
+        <div class="progress-track"><div id="pm-progress-fill" class="progress-fill"></div></div>
+      </div>
+      <div id="pm-step-container"></div>
+    </div>
+  </div>
+</main>
+
+<canvas id="pm-canvas" width="1000" height="1033" style="display:none;"></canvas>
+
+<script>
+const tribesData = {
+  isamashi:  { name: "イサマシ族",     frame: "#ef949b", soft: "#fff5f6", shadow: "#f7d4d7", iconColor: "#e63946" },
+  fushigi:   { name: "フシギ族",       frame: "#edd06b", soft: "#fffdf2", shadow: "#f7ebc1", iconColor: "#eab308" },
+  gouketsu:  { name: "ゴーケツ族",     frame: "#f2a674", soft: "#fff8f2", shadow: "#f9dcc8", iconColor: "#f26b1d" },
+  purichi:   { name: "プリチー族",     frame: "#f4a3c7", soft: "#fff5fa", shadow: "#fad6e6", iconColor: "#f25c9f" },
+  pokapoka:  { name: "ポカポカ族",     frame: "#8ed495", soft: "#f4fcf5", shadow: "#d2eed5", iconColor: "#43b54b" },
+  usurakage: { name: "ウスラカゲ族",   frame: "#8aa0d8", soft: "#f4f7ff", shadow: "#d3ddf5", iconColor: "#2b4fa3" },
+  bukimi:    { name: "ブキミー族",     frame: "#b894d9", soft: "#faf5ff", shadow: "#e2d4f2", iconColor: "#7b33a8" },
+  nyororon:  { name: "ニョロロン族",   frame: "#80d0ea", soft: "#f3fbff", shadow: "#cdecf7", iconColor: "#00a8e8" },
+  hagure:    { name: "ハグレ / その他", frame: "#a2a8c2", soft: "#f6f7fb", shadow: "#dde0ec", iconColor: "#5c6180" }
+};
+const humanThemes = {
+  blue:     { name: "パステルブルー",   frame: "#8bbde8", soft: "#f4f9ff", shadow: "#d4e6f7", accent: "#c7e2fa" },
+  pink:     { name: "ピーチピンク",     frame: "#f2a2bb", soft: "#fff5f8", shadow: "#fad9e3", accent: "#ffd9e5" },
+  mint:     { name: "ミントグリーン",   frame: "#86d1b1", soft: "#f3fcf8", shadow: "#cfeee0", accent: "#c7f2df" },
+  lavender: { name: "ラベンダー",       frame: "#b8a3e3", soft: "#f8f5ff", shadow: "#e2d8f5", accent: "#e4daf8" },
+  cream:    { name: "クリームイエロー", frame: "#edd077", soft: "#fffdf3", shadow: "#f7ebc3", accent: "#ffefb8" }
+};
+const mbtiList = [
+  { code: "INTJ", sub: "建築家" }, { code: "INTP", sub: "論理学者" }, { code: "ENTJ", sub: "指揮官" }, { code: "ENTP", sub: "討論者" },
+  { code: "INFJ", sub: "提唱者" }, { code: "INFP", sub: "仲介者" }, { code: "ENFJ", sub: "主人公" }, { code: "ENFP", sub: "広報運動家" },
+  { code: "ISTJ", sub: "管理者" }, { code: "ISFJ", sub: "擁護者" }, { code: "ESTJ", sub: "幹部" }, { code: "ESFJ", sub: "領事" },
+  { code: "ISTP", sub: "巨匠" }, { code: "ISFP", sub: "冒険家" }, { code: "ESTP", sub: "起業家" }, { code: "ESFP", sub: "エンターテイナー" }
+];
+const loveTypeList = [
+  { code: "LCRO", name: "ボス猫" }, { code: "LCRE", name: "隠れベイビー" }, { code: "LCPO", name: "主役体質" }, { code: "LCPE", name: "ツンデレヤンキー" },
+  { code: "LARO", name: "憧れの先輩" }, { code: "LARE", name: "カリスマバランサー" }, { code: "LAPO", name: "パーフェクトカメレオン" }, { code: "LAPE", name: "キャプテンライオン" },
+  { code: "FCRO", name: "ロマンスマジシャン" }, { code: "FCRE", name: "ちゃっかりうさぎ" }, { code: "FCPO", name: "恋愛モンスター" }, { code: "FCPE", name: "忠犬ハチ公" },
+  { code: "FARO", name: "不思議生命体" }, { code: "FARE", name: "敏腕マネージャー" }, { code: "FAPO", name: "デビル天使" }, { code: "FAPE", name: "最後の恋人" }
+];
+const binaryPairs = [
+  { key: "animal",  label: "動物", a: "犬派",     b: "猫派" },
+  { key: "nature",  label: "自然", a: "海派",     b: "山派" },
+  { key: "time",    label: "時間", a: "朝型",     b: "夜型" },
+  { key: "taste",   label: "味覚", a: "甘い派",   b: "しょっぱい派" },
+  { key: "holiday", label: "休日", a: "インドア", b: "アウトドア" },
+  { key: "season",  label: "季節", a: "夏派",     b: "冬派" }
+];
+
+const pmState = {
+  camp: "", stepIndex: 0, charName: "", tag: "", avatarImg: null, avatarDataUrl: "",
+  humanTheme: "blue", gender: "男性", humanJob: "", favPlace: "",
+  yokaiTribe: "purichi", originJob: "", meetPlace: "",
+  mbti: "不明", loveType: "不明", favFood: "", comment: "",
+  binary: { animal: "", nature: "", time: "", taste: "", holiday: "", season: "" },
+  bestTheme: "もの", best1: "", best2: "", best3: ""
+};
+
+function escapeHtml(s) { return (s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function pmGetSteps() { return !pmState.camp ? ["camp"] : ["camp", "step1_basic", "step2_types", "step3_binary", "step4_best3", "step5_free", "result"]; }
+
+function pmRenderCurrentStep() {
+  const steps = pmGetSteps(), stepKey = steps[pmState.stepIndex];
+  const container = document.getElementById("pm-step-container"), progWrap = document.getElementById("pm-progress-wrap");
+  if (stepKey === "camp") progWrap.style.display = "none";
+  else {
+    progWrap.style.display = "block";
+    const pill = document.getElementById("pm-camp-pill");
+    pill.textContent = pmState.camp === "human" ? "人間陣営" : "妖怪陣営";
+    pill.className = "camp-pill " + pmState.camp;
+    const total = steps.length - 2, cur = Math.min(pmState.stepIndex, total);
+    document.getElementById("pm-step-count").textContent = stepKey === "result" ? "完成" : `STEP ${cur} / ${total}`;
+    document.getElementById("pm-progress-fill").style.width = `${stepKey === "result" ? 100 : Math.round(((cur - 1) / total) * 100)}%`;
+  }
+
+  let html = "";
+  if (stepKey === "camp") {
+    html = `<div class="step-box active"><h2 class="step-q">陣営を選んでください</h2><p class="step-sub">選んだ陣営によって質問内容とプロフィール帳のデザインが切り替わります。</p><div class="camp-grid">
+      <button type="button" class="camp-card human-card" onclick="pmChooseCamp('human')"><div class="camp-svg-wrap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#8bbde8" stroke="#343b57" stroke-width="5"/><circle cx="50" cy="50" r="31" fill="#fff" stroke="#343b57" stroke-width="4"/><circle cx="50" cy="50" r="22" fill="#343b57"/><path d="M50,50 L50,32 M50,50 L63,57" stroke="#9be0ff" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="50" r="4.5" fill="#ffe89c"/></svg></div><div class="camp-name">人間陣営</div><div class="camp-desc">名前・タグ・性別・プロフ帳カラー・職業・MBTI・ラブタイプ・お気に入りの場所など</div></button>
+      <button type="button" class="camp-card yokai-card" onclick="pmChooseCamp('yokai')"><div class="camp-svg-wrap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#b894d9" stroke="#343b57" stroke-width="5"/><path d="M50,21 C68,21 76,36 73,53 C70,68 57,73 51,82 C51,73 44,71 36,67 C26,61 25,44 32,32 C37,24 43,21 50,21 Z" fill="#fff" stroke="#343b57" stroke-width="4.5" stroke-linejoin="round"/><circle cx="43" cy="45" r="4.2" fill="#343b57"/><circle cx="59" cy="45" r="4.2" fill="#343b57"/></svg></div><div class="camp-name">妖怪陣営</div><div class="camp-desc">名前・タグ・種族・元の世界での職業・MBTI・ラブタイプ・出会える場所など</div></button>
+    </div></div>`;
+  } else if (stepKey === "step1_basic") {
+    const isHuman = pmState.camp === "human", genders = ["男性", "女性", "その他", "秘密"];
+    html = `<div class="step-box active"><h2 class="step-q">基本情報とタグを入力・選択してください</h2><p class="step-sub">名前・タグ・${isHuman ? "性別とプロフ帳カラー" : "妖怪の種族"}を設定します。</p>
+      <div class="field-group"><label class="field-label">名前</label><input type="text" class="text-input" id="pm-inp-name" placeholder="名前を入力" value="${escapeHtml(pmState.charName)}"></div>
+      <div class="field-group"><label class="field-label">タグ</label><div class="tag-input-row"><span class="tag-hash">#</span><input type="text" class="tag-field" id="pm-inp-tag" maxlength="22" placeholder="自分のタグを入力" value="${escapeHtml(pmState.tag)}"></div></div>
+      ${isHuman ? `<div class="field-group"><label class="field-label">性別</label><div class="option-grid">${genders.map(g => `<button type="button" data-pmk="gender" class="opt-btn ${pmState.gender === g ? 'selected' : ''}" onclick="pmSetStateVal('gender','${g}',this)">${g}</button>`).join("")}</div></div>
+        <div class="field-group"><label class="field-label">プロフ帳カラー</label><div class="option-grid cols-3">${Object.entries(humanThemes).map(([k, v]) => `<button type="button" data-pmk="humanTheme" class="opt-btn ${pmState.humanTheme === k ? 'selected' : ''}" onclick="pmSetStateVal('humanTheme','${k}',this)"><span class="color-dot" style="background:${v.frame}"></span>${v.name}</button>`).join("")}</div></div>`
+      : `<div class="field-group"><label class="field-label">種族</label><div class="option-grid cols-3">${Object.entries(tribesData).map(([k, t]) => `<button type="button" data-pmk="yokaiTribe" class="opt-btn ${pmState.yokaiTribe === k ? 'selected' : ''}" onclick="pmSetStateVal('yokaiTribe','${k}',this)"><span class="color-dot" style="background:${t.frame}"></span>${t.name}</button>`).join("")}</div></div>`}
+      <div class="field-group"><label class="field-label">アイコン画像（任意）</label><div class="upload-area"><div class="avatar-preview">${pmState.avatarDataUrl ? `<img src="${pmState.avatarDataUrl}">` : `NO IMAGE`}</div><div class="upload-controls"><label class="file-btn">画像を選択<input type="file" accept="image/*" style="display:none" onchange="pmHandleImageUpload(event)"></label>${pmState.avatarDataUrl ? `<button type="button" class="clear-img-btn" onclick="pmClearAvatar()">外す</button>` : ""}<div style="font-size:0.72rem; color:#6b7391; font-weight:700; margin-top:5px;">※自動で丸型・軽量サイズに整えられます</div></div></div></div>
+      ${pmNavButtons(true)}</div>`;
+  } else if (stepKey === "step2_types") {
+    html = `<div class="step-box active"><h2 class="step-q">MBTI と ラブタイプ を選んでください</h2><p class="step-sub">当てはまるものを選択してください。わからない場合は「不明」を選んでください。</p>
+      <div class="field-group"><label class="field-label">MBTI</label><div class="option-grid cols-4">${mbtiList.map(m => `<button type="button" data-pmk="mbti" class="opt-btn center-btn ${pmState.mbti === m.code ? 'selected' : ''}" onclick="pmSetStateVal('mbti','${m.code}',this)"><span>${m.code}</span><span class="opt-sub">${m.sub}</span></button>`).join("")}<button type="button" data-pmk="mbti" class="opt-btn center-btn full-span ${pmState.mbti === '不明' ? 'selected' : ''}" onclick="pmSetStateVal('mbti','不明',this)">不明</button></div></div>
+      <div class="field-group"><label class="field-label">ラブタイプ（LoveType16）</label><div class="option-grid cols-3">${loveTypeList.map(lt => { const val = `${lt.name} (${lt.code})`; return `<button type="button" data-pmk="loveType" class="opt-btn center-btn ${pmState.loveType === val ? 'selected' : ''}" onclick="pmSetStateVal('loveType','${val}',this)"><span>${lt.name}</span><span class="opt-sub">${lt.code}</span></button>`; }).join("")}<button type="button" data-pmk="loveType" class="opt-btn center-btn full-span ${pmState.loveType === '不明' ? 'selected' : ''}" onclick="pmSetStateVal('loveType','不明',this)">不明</button></div></div>
+      ${pmNavButtons(true)}</div>`;
+  } else if (stepKey === "step3_binary") {
+    html = `<div class="step-box active"><h2 class="step-q">あなたはどっち派？</h2><p class="step-sub">当てはまる方をタップしてください（もう一度タップすると外せます）。</p>
+      <div class="binary-list">${binaryPairs.map(bp => `<div class="binary-row"><span class="binary-q-label">${bp.label}</span><div class="binary-btns"><button type="button" data-bin="${bp.key}" class="bin-btn ${pmState.binary[bp.key] === bp.a ? 'selected' : ''}" onclick="pmToggleBinary('${bp.key}','${bp.a}',this)">${bp.a}</button><button type="button" data-bin="${bp.key}" class="bin-btn ${pmState.binary[bp.key] === bp.b ? 'selected' : ''}" onclick="pmToggleBinary('${bp.key}','${bp.b}',this)">${bp.b}</button></div></div>`).join("")}</div>
+      ${pmNavButtons(true)}</div>`;
+  } else if (stepKey === "step4_best3") {
+    const themePresets = ["もの", "こと", "食べ物", "場所", "言葉"];
+    html = `<div class="step-box active"><h2 class="step-q">好きな〇〇 BEST3 を入力してください</h2><p class="step-sub">「〇〇」の部分はお題から選ぶか、自分で入力できます。</p>
+      <div class="field-group"><label class="field-label">お題（好きな〇〇）</label><div class="theme-chips">${themePresets.map(th => `<button type="button" data-bestth="${th}" class="theme-chip ${pmState.bestTheme === th ? 'selected' : ''}" onclick="pmSelectBestTheme('${th}',this)">好きな${th}</button>`).join("")}</div><input type="text" class="text-input" id="pm-inp-best-theme" maxlength="12" placeholder="お題を入力" value="${escapeHtml(pmState.bestTheme)}" oninput="pmSyncBestThemeInput(this.value)"></div>
+      <div class="field-group"><label class="field-label">1位〜3位</label><div class="best-row"><span class="best-badge b1">1位</span><input type="text" class="text-input" id="pm-inp-best1" maxlength="22" placeholder="1位を入力" value="${escapeHtml(pmState.best1)}"></div><div class="best-row"><span class="best-badge b2">2位</span><input type="text" class="text-input" id="pm-inp-best2" maxlength="22" placeholder="2位を入力" value="${escapeHtml(pmState.best2)}"></div><div class="best-row" style="margin-bottom:0;"><span class="best-badge b3">3位</span><input type="text" class="text-input" id="pm-inp-best3" maxlength="22" placeholder="3位を入力" value="${escapeHtml(pmState.best3)}"></div></div>
+      ${pmNavButtons(true)}</div>`;
+  } else if (stepKey === "step5_free") {
+    const isHuman = pmState.camp === "human";
+    html = `<div class="step-box active"><h2 class="step-q">プロフィール詳細を入力してください</h2><p class="step-sub">それぞれの項目を自由に入力してください。</p>
+      <div class="field-group"><label class="field-label">${isHuman ? "職業" : "元の世界での職業"}</label><input type="text" class="text-input" id="pm-inp-job" placeholder="${isHuman ? '職業を入力' : '元の世界での職業を入力'}" value="${escapeHtml(isHuman ? pmState.humanJob : pmState.originJob)}"></div>
+      <div class="field-group"><label class="field-label">${isHuman ? "お気に入りの場所" : "出会える場所"}</label><input type="text" class="text-input" id="pm-inp-place" placeholder="${isHuman ? 'お気に入りの場所を入力' : '出会える場所を入力'}" value="${escapeHtml(isHuman ? pmState.favPlace : pmState.meetPlace)}"></div>
+      <div class="field-group"><label class="field-label">好物</label><input type="text" class="text-input" id="pm-inp-food" placeholder="好物を入力" value="${escapeHtml(pmState.favFood)}"></div>
+      <div class="field-group"><label class="field-label">ひと言</label><textarea class="textarea-input" id="pm-inp-comment" placeholder="ひと言を入力">${escapeHtml(pmState.comment)}</textarea></div>
+      ${pmNavButtons(true, "プロフ帳を作成する")}</div>`;
+  } else if (stepKey === "result") {
+    html = `<div class="step-box active"><h2 class="step-q" style="text-align:center;">プロフィール帳が完成しました</h2><p class="step-sub" style="text-align:center;">画像を保存してお使いください。</p><div class="result-preview-wrap"><img id="pm-result-img" class="result-img" alt="完成したプロフィール帳"></div><p class="save-hint">※スマホ等でボタンから保存できない場合は、上の完成画像を長押しして保存してください。</p><button type="button" class="btn-download" onclick="pmDownloadImage()">PNG画像を保存する</button><div class="nav-row" style="margin-top:8px;"><button type="button" class="btn-back" style="flex:1;" onclick="pmPrevStep()">内容を修正する</button><button type="button" class="btn-back" style="flex:1;" onclick="pmResetAll()">最初から作り直す</button></div></div>`;
+  }
+  container.innerHTML = html;
+  if (stepKey === "result") pmGenerateProfileImage();
+}
+
+function pmNavButtons(showBack, nextLabel = "次へ") { return `<div class="nav-row">${showBack ? `<button type="button" class="btn-back" onclick="pmPrevStep()">もどる</button>` : ""}<button type="button" class="btn-next" onclick="pmNextStep()">${nextLabel}</button></div>`; }
+function pmChooseCamp(c) { pmState.camp = c; pmState.stepIndex = 1; pmRenderCurrentStep(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function pmSaveInputsOnPage() {
+  const n = document.getElementById("pm-inp-name"); if (n) pmState.charName = n.value.trim();
+  const tg = document.getElementById("pm-inp-tag"); if (tg) pmState.tag = tg.value.trim().replace(/^#+/, "");
+  const bt = document.getElementById("pm-inp-best-theme"); if (bt) pmState.bestTheme = bt.value.trim();
+  const b1 = document.getElementById("pm-inp-best1"); if (b1) pmState.best1 = b1.value.trim();
+  const b2 = document.getElementById("pm-inp-best2"); if (b2) pmState.best2 = b2.value.trim();
+  const b3 = document.getElementById("pm-inp-best3"); if (b3) pmState.best3 = b3.value.trim();
+  const j = document.getElementById("pm-inp-job"); if (j) { if (pmState.camp === "human") pmState.humanJob = j.value.trim(); else pmState.originJob = j.value.trim(); }
+  const p = document.getElementById("pm-inp-place"); if (p) { if (pmState.camp === "human") pmState.favPlace = p.value.trim(); else pmState.meetPlace = p.value.trim(); }
+  const f = document.getElementById("pm-inp-food"); if (f) pmState.favFood = f.value.trim();
+  const c = document.getElementById("pm-inp-comment"); if (c) pmState.comment = c.value;
+}
+function pmNextStep() { pmSaveInputsOnPage(); const s = pmGetSteps(); if (pmState.stepIndex < s.length - 1) { pmState.stepIndex++; pmRenderCurrentStep(); window.scrollTo({ top: 0, behavior: "smooth" }); } }
+function pmPrevStep() { pmSaveInputsOnPage(); if (pmState.stepIndex > 0) { pmState.stepIndex--; if (pmState.stepIndex === 0) pmState.camp = ""; pmRenderCurrentStep(); window.scrollTo({ top: 0, behavior: "smooth" }); } }
+function pmResetAll() { pmState.camp = ""; pmState.stepIndex = 0; pmRenderCurrentStep(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function pmSetStateVal(k, v, btn) { pmState[k] = v; document.querySelectorAll(`[data-pmk="${k}"]`).forEach(el => el.classList.remove("selected")); if (btn) btn.classList.add("selected"); }
+function pmToggleBinary(k, v, btn) { const al = pmState.binary[k] === v; pmState.binary[k] = al ? "" : v; document.querySelectorAll(`[data-bin="${k}"]`).forEach(el => el.classList.remove("selected")); if (!al && btn) btn.classList.add("selected"); }
+function pmSelectBestTheme(th, btn) { pmState.bestTheme = th; const i = document.getElementById("pm-inp-best-theme"); if (i) i.value = th; document.querySelectorAll("[data-bestth]").forEach(el => el.classList.remove("selected")); if (btn) btn.classList.add("selected"); }
+function pmSyncBestThemeInput(val) { pmState.bestTheme = val; document.querySelectorAll("[data-bestth]").forEach(el => el.classList.toggle("selected", el.dataset.bestth === val.trim())); }
+function pmHandleImageUpload(e) {
+  pmSaveInputsOnPage(); const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader(); r.onload = ev => {
+    const img = new Image(); img.onload = () => {
+      const max = 360; let w = img.width, h = img.height;
+      if (w > max || h > max) { const rt = Math.min(max/w, max/h); w = Math.round(w*rt); h = Math.round(h*rt); }
+      const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h; tmp.getContext("2d").drawImage(img,0,0,w,h);
+      const u = tmp.toDataURL("image/png"), si = new Image(); si.onload = () => { pmState.avatarImg = si; pmState.avatarDataUrl = u; pmRenderCurrentStep(); }; si.src = u;
+    }; img.src = ev.target.result;
+  }; r.readAsDataURL(file);
+}
+function pmClearAvatar() { pmSaveInputsOnPage(); pmState.avatarImg = null; pmState.avatarDataUrl = ""; pmRenderCurrentStep(); }
+
+function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lw = 3.5) {
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function drawCardWithShadow(ctx, x, y, w, h, r, fill, stroke, sc, lw = 3.5) { drawRoundRect(ctx, x+5, y+6, w, h, r, sc, null); drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lw); }
+function fitTextSingleLine(ctx, text, x, y, mw, ss, ms, ff) { let s = ss; while (s >= ms) { ctx.font = `900 ${s}px ${ff}`; if (ctx.measureText(text).width <= mw) break; s -= 1; } ctx.fillText(text, x, y, mw); }
+function drawWrappedText(ctx, text, x, y, mw, lh, ml) {
+  let lines = []; (text || "").split("\n").forEach(p => { let l = ""; for (const ch of p) { if (ctx.measureText(l+ch).width > mw && l !== "") { lines.push(l); l = ch; } else l += ch; } lines.push(l); });
+  if (lines.length > ml) { lines = lines.slice(0, ml); lines[ml-1] = lines[ml-1].slice(0, -1) + "…"; }
+  lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lh));
+}
+function drawWatchBadgeCanvas(ctx, cx, cy, r, fc, ac) {
+  const s = r/50; ctx.save(); ctx.translate(cx-50*s, cy-50*s); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(50,50,46,0,Math.PI*2); ctx.fillStyle=fc; ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle="#343b57"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(50,50,32,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(50,50,23,0,Math.PI*2); ctx.fillStyle="#343b57"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(50,50); ctx.lineTo(50,32); ctx.moveTo(50,50); ctx.lineTo(64,58); ctx.strokeStyle=ac; ctx.lineWidth=5; ctx.lineCap="round"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(50,50,4.5,0,Math.PI*2); ctx.fillStyle="#ffe89c"; ctx.fill(); ctx.restore();
+}
+function drawTribeBadgeCanvas(ctx, key, cx, cy, r) {
+  const t = tribesData[key] || tribesData.purichi, s = r/50, stroke = "#343b57";
+  ctx.save(); ctx.translate(cx-50*s, cy-50*s); ctx.scale(s, s);
+  ctx.beginPath(); ctx.arc(50,50,46,0,Math.PI*2); ctx.fillStyle=t.iconColor; ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle=stroke; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(50,26,32,14,0,Math.PI,0); ctx.fillStyle="rgba(255,255,255,0.22)"; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.fillStyle="#fff"; ctx.lineJoin="round"; ctx.lineCap="round";
+  if (key === "isamashi") { ctx.beginPath(); ctx.moveTo(50,76); ctx.bezierCurveTo(24,76,14,52,24,22); ctx.bezierCurveTo(30,39,40,49,50,49); ctx.bezierCurveTo(60,49,70,39,76,22); ctx.bezierCurveTo(86,52,76,76,50,76); ctx.closePath(); ctx.fill(); ctx.lineWidth=4.5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(44,55); ctx.lineTo(50,42); ctx.lineTo(56,55); ctx.lineTo(50,62); ctx.closePath(); ctx.fillStyle=t.iconColor; ctx.fill(); ctx.lineWidth=3; ctx.stroke(); }
+  else if (key === "fushigi") { const dq=()=>{ctx.beginPath();ctx.moveTo(47,37);ctx.bezierCurveTo(50,33,56,35,55,40);ctx.bezierCurveTo(54,45,43,46,39,39);ctx.bezierCurveTo(34,30,43,20,55,21);ctx.bezierCurveTo(68,22,74,34,68,45);ctx.bezierCurveTo(63,53,51,53,50,62);}; dq(); ctx.strokeStyle=stroke; ctx.lineWidth=16; ctx.stroke(); dq(); ctx.strokeStyle="#fff"; ctx.lineWidth=9.5; ctx.stroke(); ctx.beginPath(); ctx.arc(50,77,6.5,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=4; ctx.stroke(); }
+  else if (key === "gouketsu") { ctx.beginPath(); ctx.moveTo(31,56); ctx.lineTo(31,37); ctx.bezierCurveTo(31,31,38,30,40,35); ctx.lineTo(40,31); ctx.bezierCurveTo(40,25,48,25,49,31); ctx.lineTo(49,28); ctx.bezierCurveTo(49,22,58,22,59,29); ctx.lineTo(59,33); ctx.bezierCurveTo(61,28,69,29,69,36); ctx.lineTo(69,56); ctx.bezierCurveTo(69,66,63,72,56,74); ctx.lineTo(56,81); ctx.lineTo(39,81); ctx.lineTo(39,74); ctx.bezierCurveTo(31,71,27,63,31,56); ctx.closePath(); ctx.fill(); ctx.lineWidth=4.5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(40,35); ctx.lineTo(40,48); ctx.moveTo(49,31); ctx.lineTo(49,48); ctx.moveTo(59,33); ctx.lineTo(59,49); ctx.lineWidth=3.5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(31,54); ctx.bezierCurveTo(31,47,46,47,50,53); ctx.bezierCurveTo(53,58,48,64,38,63); ctx.fill(); ctx.lineWidth=4; ctx.stroke(); }
+  else if (key === "purichi") { ctx.save(); ctx.translate(50,50); ctx.rotate(10*Math.PI/180); ctx.translate(-50,-50); ctx.beginPath(); ctx.moveTo(50,78); ctx.bezierCurveTo(50,78,20,58,20,37); ctx.bezierCurveTo(20,24,31,19,41,23); ctx.bezierCurveTo(46,25,49,29,50,32); ctx.bezierCurveTo(51,29,54,25,59,23); ctx.bezierCurveTo(69,19,80,24,80,37); ctx.bezierCurveTo(80,58,50,78,50,78); ctx.closePath(); ctx.fill(); ctx.lineWidth=4.5; ctx.stroke(); ctx.restore(); }
+  else if (key === "pokapoka") { const pt=[[50,27,14],[72,43,13.5],[63,69,14],[37,69,13.5],[28,43,14]]; pt.forEach(([px,py,pr])=>{ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=5;ctx.stroke();}); pt.forEach(([px,py,pr])=>{ctx.beginPath();ctx.arc(px,py,pr-2,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();}); ctx.beginPath(); ctx.arc(50,50,10.5,0,Math.PI*2); ctx.fillStyle=t.iconColor; ctx.fill(); ctx.lineWidth=4; ctx.stroke(); }
+  else if (key === "usurakage") { ctx.beginPath(); ctx.moveTo(24,35); ctx.lineTo(44,44); ctx.bezierCurveTo(40,51,28,49,24,35); ctx.closePath(); ctx.fill(); ctx.lineWidth=4; ctx.stroke(); ctx.beginPath(); ctx.moveTo(76,35); ctx.lineTo(56,44); ctx.bezierCurveTo(60,51,72,49,76,35); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(23,56); ctx.bezierCurveTo(36,68,64,68,77,56); ctx.bezierCurveTo(74,77,26,77,23,56); ctx.closePath(); ctx.fill(); ctx.lineWidth=4.5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(38,63); ctx.lineTo(38,71); ctx.moveTo(50,64); ctx.lineTo(50,72); ctx.moveTo(62,63); ctx.lineTo(62,71); ctx.lineWidth=3; ctx.stroke(); }
+  else if (key === "bukimi") { ctx.beginPath(); ctx.moveTo(35,34); ctx.lineTo(30,22); ctx.moveTo(50,31); ctx.lineTo(50,18); ctx.moveTo(65,34); ctx.lineTo(70,22); ctx.lineWidth=5; ctx.stroke(); ctx.beginPath(); ctx.moveTo(16,51); ctx.bezierCurveTo(30,27,70,27,84,51); ctx.bezierCurveTo(70,75,30,75,16,51); ctx.closePath(); ctx.fill(); ctx.lineWidth=4.5; ctx.stroke(); ctx.beginPath(); ctx.arc(50,51,14.5,0,Math.PI*2); ctx.fillStyle=t.iconColor; ctx.fill(); ctx.lineWidth=4; ctx.stroke(); ctx.beginPath(); ctx.arc(50,51,7,0,Math.PI*2); ctx.fillStyle=stroke; ctx.fill(); ctx.beginPath(); ctx.arc(44,45,3.5,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); }
+  else if (key === "nyororon") { const db=()=>{ctx.beginPath();ctx.moveTo(34,27);ctx.bezierCurveTo(20,29,21,45,40,46);ctx.bezierCurveTo(61,47,76,41,75,54);ctx.bezierCurveTo(74,67,52,65,36,67);ctx.bezierCurveTo(25,68,23,76,28,80);}; db(); ctx.strokeStyle=stroke; ctx.lineWidth=15; ctx.stroke(); db(); ctx.strokeStyle="#fff"; ctx.lineWidth=9; ctx.stroke(); ctx.beginPath(); ctx.ellipse(38,27,11,8.5,0,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=4; ctx.stroke(); ctx.beginPath(); ctx.arc(35,25,2.6,0,Math.PI*2); ctx.fillStyle=stroke; ctx.fill(); ctx.beginPath(); ctx.moveTo(49,27); ctx.lineTo(58,24); ctx.moveTo(54,25.5); ctx.lineTo(58,29); ctx.strokeStyle="#e63946"; ctx.lineWidth=3; ctx.stroke(); }
+  else { ctx.beginPath(); for(let i=0;i<8;i++){const a=(i*Math.PI)/4,rd=i%2===0?30:12,px=50+Math.cos(a)*rd,py=50+Math.sin(a)*rd;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);} ctx.closePath(); ctx.fillStyle="#ffea9f"; ctx.fill(); ctx.lineWidth=4.5; ctx.stroke(); ctx.beginPath(); ctx.arc(50,50,7,0,Math.PI*2); ctx.fillStyle=stroke; ctx.fill(); }
+  ctx.restore();
+}
+function drawAvatarInCircle(ctx, cx, cy, r, bg, sc) {
+  ctx.save(); ctx.beginPath(); ctx.arc(cx+4,cy+5,r+4,0,Math.PI*2); ctx.fillStyle=sc; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=5; ctx.strokeStyle="#343b57"; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,r-4,0,Math.PI*2); ctx.clip();
+  if (pmState.avatarImg) { const img=pmState.avatarImg, sz=r*2, sc2=Math.max(sz/img.width,sz/img.height); ctx.drawImage(img, cx-(img.width*sc2)/2, cy-(img.height*sc2)/2, img.width*sc2, img.height*sc2); }
+  else { ctx.fillStyle=bg; ctx.fillRect(cx-r,cy-r,r*2,r*2); ctx.fillStyle="#7c85a3"; ctx.font="900 22px 'M PLUS Rounded 1c',sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("NO IMAGE",cx,cy); }
+  ctx.restore();
+}
+
+function pmGenerateProfileImage() {
+  const runDraw = () => {
+    const canvas = document.getElementById("pm-canvas"), ctx = canvas.getContext("2d"), W = 1200, H = 1240;
+    ctx.save(); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.scale(canvas.width / W, canvas.height / H);
+    const fontBase = "'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif", ink = "#343b57", isHuman = pmState.camp === "human";
+    const theme = isHuman ? (humanThemes[pmState.humanTheme] || humanThemes.blue) : (tribesData[pmState.yokaiTribe] || tribesData.purichi);
+
+    ctx.fillStyle = theme.frame; ctx.fillRect(0, 0, W, H);
+    const dp = document.createElement("canvas"); dp.width = 36; dp.height = 36; const dpc = dp.getContext("2d"); dpc.fillStyle = "rgba(255,255,255,0.28)"; dpc.beginPath(); dpc.arc(18,18,4,0,Math.PI*2); dpc.fill();
+    ctx.fillStyle = ctx.createPattern(dp, "repeat"); ctx.fillRect(0, 0, W, H);
+    drawRoundRect(ctx, 26, 26, W - 52, H - 52, 30, theme.soft, ink, 4.5);
+
+    const gp = document.createElement("canvas"); gp.width = 40; gp.height = 40; const gpc = gp.getContext("2d"); gpc.strokeStyle = "rgba(52,59,87,0.045)"; gpc.lineWidth = 2; gpc.beginPath(); gpc.moveTo(40,0); gpc.lineTo(40,40); gpc.moveTo(0,40); gpc.lineTo(40,40); gpc.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(34, 34, W - 68, H - 68); ctx.clip(); ctx.fillStyle = ctx.createPattern(gp, "repeat"); ctx.fillRect(34, 34, W - 68, H - 68); ctx.restore();
+
+    drawRoundRect(ctx, 56, 48, 1088, 68, 20, theme.frame, ink, 3.5);
+    drawRoundRect(ctx, 74, 61, 146, 42, 21, "#ffffff", ink, 3);
+    ctx.fillStyle = ink; ctx.font = `900 20px ${fontBase}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(isHuman ? "人間陣営" : "妖怪陣営", 147, 83);
+    ctx.fillStyle = "#ffffff"; ctx.font = `900 32px ${fontBase}`; ctx.textAlign = "left";
+    ctx.fillText(isHuman ? "YO-KAI WATCH PROFILE" : "YO-KAI DAIZITEN PROFILE", 242, 83);
+    ctx.fillStyle = "#ffffff"; ctx.font = `900 20px ${fontBase}`; ctx.textAlign = "right";
+    ctx.fillText(isHuman ? "さくらニュータウン" : theme.name, 1120, 83);
+
+    drawAvatarInCircle(ctx, 184, 260, 104, "#ffffff", theme.shadow);
+    if (isHuman) drawWatchBadgeCanvas(ctx, 266, 334, 38, theme.frame, theme.accent);
+    else drawTribeBadgeCanvas(ctx, pmState.yokaiTribe, 266, 334, 42);
+
+    drawCardWithShadow(ctx, 320, 138, 824, 244, 24, "#ffffff", ink, theme.shadow, 3.5);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = theme.frame; ctx.font = `900 16px ${fontBase}`;
+    ctx.fillText("なまえ", 352, 166);
+    ctx.fillStyle = ink; fitTextSingleLine(ctx, pmState.charName || "ー", 352, 206, 756, 36, 20, fontBase);
+
+    const tagText = pmState.tag ? `#${pmState.tag}` : "#ー";
+    ctx.font = `700 19px ${fontBase}`;
+    const tagW = Math.min(ctx.measureText(tagText).width + 32, 756);
+    drawRoundRect(ctx, 352, 236, tagW, 34, 17, theme.soft, ink, 2.5);
+    ctx.fillStyle = ink; ctx.fillText(tagText, 368, 254, 724);
+
+    ctx.strokeStyle = "#e3e7f2"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(352, 286); ctx.lineTo(1112, 286); ctx.stroke();
+
+    const boxY = 300, boxH = 68;
+    [
+      { x: 352, w: 226, label: isHuman ? "性別" : "種族", val: isHuman ? (pmState.gender || "不明") : theme.name },
+      { x: 594, w: 200, label: "MBTI", val: pmState.mbti || "不明" },
+      { x: 810, w: 302, label: "ラブタイプ", val: pmState.loveType || "不明" }
+    ].forEach(col => {
+      drawRoundRect(ctx, col.x, boxY, col.w, boxH, 14, theme.soft, ink, 2.5);
+      ctx.fillStyle = "#6b7391"; ctx.font = `900 14px ${fontBase}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(col.label, col.x + 14, boxY + 18);
+      ctx.fillStyle = ink; fitTextSingleLine(ctx, col.val, col.x + 14, boxY + 46, col.w - 28, 22, 14, fontBase);
+    });
+
+    [
+      { y: 404, label: isHuman ? "職業" : "元の世界での職業", val: (isHuman ? pmState.humanJob : pmState.originJob) || "ー" },
+      { y: 557, label: isHuman ? "お気に入りの場所" : "出会える場所", val: (isHuman ? pmState.favPlace : pmState.meetPlace) || "ー" },
+      { y: 710, label: "好物", val: pmState.favFood || "ー" }
+    ].forEach(c => {
+      drawCardWithShadow(ctx, 56, c.y, 468, 134, 20, "#ffffff", ink, theme.shadow, 3.5);
+      drawRoundRect(ctx, 74, c.y + 18, 8, 98, 4, theme.frame, null);
+      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#6b7391"; ctx.font = `900 17px ${fontBase}`;
+      ctx.fillText(c.label, 96, c.y + 34);
+      ctx.fillStyle = ink; ctx.textBaseline = "top"; ctx.font = `900 24px ${fontBase}`;
+      drawWrappedText(ctx, c.val, 96, c.y + 56, 404, 32, 2);
+    });
+
+    drawCardWithShadow(ctx, 546, 404, 598, 440, 24, "#ffffff", ink, theme.shadow, 3.5);
+    drawRoundRect(ctx, 574, 428, 132, 38, 19, theme.frame, ink, 2.5);
+    ctx.fillStyle = "#ffffff"; ctx.font = `900 19px ${fontBase}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("ひと言", 640, 448);
+    ctx.strokeStyle = "#e6ebf5"; ctx.lineWidth = 2;
+    for (let ly = 532; ly <= 780; ly += 48) { ctx.beginPath(); ctx.moveTo(576, ly); ctx.lineTo(1114, ly); ctx.stroke(); }
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = ink; ctx.font = `700 25px ${fontBase}`;
+    drawWrappedText(ctx, pmState.comment.trim() || "よろしくお願いします！", 580, 492, 530, 48, 6);
+
+    // どっち派？
+    drawCardWithShadow(ctx, 56, 866, 534, 326, 24, "#ffffff", ink, theme.shadow, 3.5);
+    drawRoundRect(ctx, 82, 886, 176, 36, 18, theme.frame, ink, 2.5);
+    ctx.fillStyle = "#ffffff"; ctx.font = `900 18px ${fontBase}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("どっち派？", 170, 905);
+    binaryPairs.forEach((bp, idx) => {
+      const ry = 940 + idx * 40, chosen = pmState.binary[bp.key];
+      ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = "#6b7391"; ctx.font = `900 16px ${fontBase}`;
+      ctx.fillText(bp.label, 84, ry + 16);
+      const drawOpt = (text, bx, bw, isSel) => {
+        if (isSel) { drawRoundRect(ctx, bx, ry, bw, 32, 16, "#ffeaa6", ink, 2.5); ctx.fillStyle = ink; ctx.font = `900 17px ${fontBase}`; }
+        else { drawRoundRect(ctx, bx, ry, bw, 32, 16, "#f6f8fc", "#d6deef", 1.8); ctx.fillStyle = chosen ? "#9aa2bd" : "#5b6380"; ctx.font = `700 16px ${fontBase}`; }
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, bx + bw / 2, ry + 17);
+      };
+      drawOpt(bp.a, 158, 184, chosen === bp.a);
+      ctx.fillStyle = "#9aa2bd"; ctx.font = `700 15px ${fontBase}`; ctx.textAlign = "center"; ctx.fillText("／", 358, ry + 16);
+      drawOpt(bp.b, 374, 184, chosen === bp.b);
+    });
+
+    // 好きな〇〇 BEST3
+    drawCardWithShadow(ctx, 610, 866, 534, 326, 24, "#ffffff", ink, theme.shadow, 3.5);
+    const thName = pmState.bestTheme ? `好きな${pmState.bestTheme} BEST3` : "好きなもの BEST3";
+    ctx.font = `900 18px ${fontBase}`;
+    const thW = Math.min(Math.max(ctx.measureText(thName).width + 44, 190), 470);
+    drawRoundRect(ctx, 636, 886, thW, 36, 18, theme.frame, ink, 2.5);
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(thName, 636 + thW / 2, 905, thW - 20);
+    [
+      { rank: "1位", val: pmState.best1 || "ー", bg: "#ffea9f" },
+      { rank: "2位", val: pmState.best2 || "ー", bg: "#e3ebf7" },
+      { rank: "3位", val: pmState.best3 || "ー", bg: "#f9dcc8" }
+    ].forEach((b, idx) => {
+      const by = 944 + idx * 74;
+      drawRoundRect(ctx, 636, by, 482, 60, 16, theme.soft, ink, 2.5);
+      drawRoundRect(ctx, 650, by + 11, 66, 38, 12, b.bg, ink, 2.5);
+      ctx.fillStyle = ink; ctx.font = `900 18px ${fontBase}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(b.rank, 683, by + 31);
+      ctx.textAlign = "left"; fitTextSingleLine(ctx, b.val, 732, by + 31, 370, 22, 14, fontBase);
+    });
+
+    ctx.textAlign = "right"; ctx.fillStyle = "#9aa2bd"; ctx.font = `700 15px ${fontBase}`;
+    ctx.fillText("YO-KAI WATCH PROFILE CARD", 1126, 1178);
+    ctx.restore();
+    const resImg = document.getElementById("pm-result-img");
+    if (resImg) resImg.src = canvas.toDataURL("image/png");
+  };
+  Promise.all([document.fonts.ready, document.fonts.load("900 32px 'M PLUS Rounded 1c'")]).then(runDraw).catch(runDraw);
+}
+
+function pmDownloadImage() {
+  const canvas = document.getElementById("pm-canvas"), sn = (pmState.charName || "yokai_profile").replace(/[\\/:*?"<>|]/g, "_");
+  const a = document.createElement("a"); a.download = `${sn}_prof.png`; a.href = canvas.toDataURL("image/png");
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+pmRenderCurrentStep();
+</script>
+</body>
+</html>
