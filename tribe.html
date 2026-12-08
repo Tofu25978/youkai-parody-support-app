@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>妖怪種族診断｜幸せの黄色い列車</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .tq-start-box { text-align: center; }
+  .tq-ghost-emblem { width: 86px; height: 86px; margin: 0 auto 10px; }
+  .tq-heading { font-size: 1.22rem; font-weight: 900; margin-bottom: 5px; }
+  .tq-desc { font-size: 0.85rem; font-weight: 700; color: #6b7391; margin-bottom: 16px; }
+  .tribe-grid-preview {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px;
+    background: #f6f8fc; border: 2.5px solid #343b57; border-radius: 16px;
+    padding: 12px 10px; margin-bottom: 18px;
+  }
+  .preview-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .preview-item svg { width: 40px; height: 40px; }
+  .preview-name { font-size: 0.72rem; font-weight: 900; }
+
+  .summon-box { text-align: center; padding: 38px 10px; }
+  .summon-spinner { width: 82px; height: 82px; margin: 0 auto 14px; animation: spinSoft 1s linear infinite; }
+  @keyframes spinSoft { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .summon-text { font-size: 1.12rem; font-weight: 900; margin-bottom: 4px; }
+  .summon-sub { font-size: 0.84rem; font-weight: 700; color: #6b7391; }
+
+  .result-box { text-align: center; }
+  .result-top-tag {
+    display: inline-block; background: #eef2f9; font-size: 0.75rem; font-weight: 900;
+    padding: 3px 14px; border-radius: 999px; border: 2px solid #343b57; margin-bottom: 12px;
+  }
+  .result-hero { border-radius: 20px; border: 3px solid #343b57; padding: 18px 14px; margin-bottom: 14px; }
+  .medal-frame {
+    width: 98px; height: 98px; margin: 0 auto 10px; border-radius: 50%;
+    background: #ffffff; border: 3px solid #343b57; padding: 5px;
+  }
+  .medal-frame svg { width: 100%; height: 100%; }
+  .result-tribe-name { font-size: 1.75rem; font-weight: 900; margin-bottom: 6px; }
+  .result-chant {
+    display: inline-block; background: #ffffff; border: 2px solid #343b57;
+    font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .result-catch { font-size: 0.92rem; font-weight: 900; }
+  .result-desc-box {
+    text-align: left; background: #ffffff; border: 2.5px solid #343b57; border-radius: 16px;
+    padding: 14px; font-size: 0.88rem; font-weight: 700; line-height: 1.65; margin-bottom: 12px;
+  }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; text-align: left; }
+  .info-card { background: #f6f8fc; border: 2.5px solid #343b57; border-radius: 14px; padding: 10px 12px; }
+  .info-label { font-size: 0.7rem; font-weight: 900; color: #6b7391; margin-bottom: 2px; }
+  .info-val { font-size: 0.86rem; font-weight: 900; }
+  .stats-box {
+    text-align: left; background: #ffffff; border: 2.5px solid #343b57; border-radius: 16px;
+    padding: 14px; margin-bottom: 16px;
+  }
+  .stats-title { font-size: 0.82rem; font-weight: 900; margin-bottom: 10px; border-left: 4px solid #8abce8; padding-left: 8px; }
+  .stat-icon { width: 20px; height: 20px; margin-right: 6px; flex-shrink: 0; }
+  .stat-name { width: 68px; font-weight: 900; }
+  .stat-pct { width: 34px; text-align: right; font-weight: 900; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">幸せの黄色い列車</a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">ホーム</a>
+      <a href="world.html" class="nav-link">世界観</a>
+      <a href="event.html" class="nav-link active">イベント</a>
+      <a href="box.html" class="nav-link">匿名箱</a>
+    </div>
+  </div>
+</nav>
+
+<main class="tool-container">
+  <div class="back-bar">
+    <a href="event.html" class="back-link">← イベント一覧にもどる</a>
+  </div>
+
+  <div class="app-shell">
+    <div class="app-shell-head">
+      <span class="page-badge" style="margin-bottom:4px;">YO-KAI TRIBE CHECKER</span>
+      <h1 class="page-title" style="font-size:1.45rem; margin-bottom:0;">妖怪種族診断</h1>
+    </div>
+
+    <div class="app-shell-body">
+      <div id="tq-screen-start" class="screen active">
+        <div class="tq-start-box">
+          <div class="tq-ghost-emblem">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="44" fill="#b894d9" stroke="#343b57" stroke-width="5"/>
+              <path d="M50,21 C68,21 76,36 73,53 C70,68 57,73 51,82 C51,73 44,71 36,67 C26,61 25,44 32,32 C37,24 43,21 50,21 Z" fill="#ffffff" stroke="#343b57" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="43" cy="45" r="4.2" fill="#343b57"/>
+              <circle cx="59" cy="45" r="4.2" fill="#343b57"/>
+            </svg>
+          </div>
+          <h2 class="tq-heading">あなたはどの種族？</h2>
+          <p class="tq-desc">8つの質問に答えると、あなたの性格や行動パターンに近い妖怪種族を判定します。</p>
+          <div id="tq-grid-preview" class="tribe-grid-preview"></div>
+          <button type="button" class="btn-main" onclick="tqStartQuiz()">診断をはじめる</button>
+        </div>
+      </div>
+
+      <div id="tq-screen-quiz" class="screen">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="tq-badge" class="q-badge">第 1 問 / 全 8 問</span>
+            <span id="tq-pct" style="color:#5b6380;">0%</span>
+          </div>
+          <div class="progress-track"><div id="tq-progress-fill" class="progress-fill"></div></div>
+        </div>
+        <div class="question-box"><h2 id="tq-question-text" class="question-text"></h2></div>
+        <div id="tq-choices-list" class="choices-list"></div>
+      </div>
+
+      <div id="tq-screen-summon" class="screen">
+        <div class="summon-box">
+          <div class="summon-spinner">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="44" fill="#ffffff" stroke="#343b57" stroke-width="5"/>
+              <circle cx="50" cy="50" r="33" fill="none" stroke="#8bbde8" stroke-width="8" stroke-dasharray="52 16"/>
+              <circle cx="50" cy="50" r="18" fill="#ffeaa6" stroke="#343b57" stroke-width="4"/>
+            </svg>
+          </div>
+          <div class="summon-text">種族を判定しています…</div>
+          <div class="summon-sub">回答結果を集計中です</div>
+        </div>
+      </div>
+
+      <div id="tq-screen-result" class="screen">
+        <div class="result-box">
+          <div class="result-top-tag">診断結果</div>
+          <div id="tq-result-hero" class="result-hero">
+            <div id="tq-medal-frame" class="medal-frame"></div>
+            <div id="tq-tribe-name" class="result-tribe-name"></div>
+            <div id="tq-chant" class="result-chant"></div>
+            <div id="tq-catch" class="result-catch"></div>
+          </div>
+          <div id="tq-desc" class="result-desc-box"></div>
+          <div class="info-grid">
+            <div class="info-card"><div class="info-label">陣形ボーナス</div><div id="tq-formation" class="info-val"></div></div>
+            <div class="info-card"><div class="info-label">相性のいい種族</div><div id="tq-partner" class="info-val"></div></div>
+          </div>
+          <div class="stats-box">
+            <div class="stats-title">種族別の傾向</div>
+            <div id="tq-stats-bars"></div>
+          </div>
+          <button type="button" class="btn-sub" onclick="tqCopyResult()">診断結果をコピーする</button>
+          <div id="tq-copy-msg" class="copy-msg"></div>
+          <button type="button" class="btn-main" onclick="tqStartQuiz()">もういちど診断する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const tribesMaster = {
+  isamashi: { name: "イサマシ族", frame: "#ef949b", soft: "#fff5f6", shadow: "#f7d4d7", iconColor: "#e63946", chant: "イサマシー！メザマシー！ラッシャイマシー！", catch: "まっすぐな心で突き進む熱血タイプ", desc: "勇ましい心と強い正義感を持ち、曲がったことが苦手なまっすぐタイプです。一度やると決めたら全力で取り組む行動力があり、負けず嫌いな一面もありますが、仲間のためなら真っ先に立ち向かう頼もしさがあります。", formation: "ちから アップ", partner: "ゴーケツ族・プリチー族" },
+  fushigi:  { name: "フシギ族",   frame: "#edd06b", soft: "#fffdf2", shadow: "#f7ebc1", iconColor: "#eab308", chant: "フッシギ！フッシギ！ブギウギ！オレたちゃ オオハシャギー！", catch: "独自のセンスが光るひらめきマイペース", desc: "どこか掴みどころがなく、不思議な空気をまとった個性派タイプです。ほかの人が思いつかないような発想や知識が豊富で、いつの間にか周りの人を自分の楽しいペースに巻き込んでしまう魅力があります。", formation: "ようりょく アップ", partner: "ニョロロン族・ブキミー族" },
+  gouketsu: { name: "ゴーケツ族", frame: "#f2a674", soft: "#fff8f2", shadow: "#f9dcc8", iconColor: "#f26b1d", chant: "ゴーケツ！ゴーケツ！カンゼンムケツの ダイシュウケツ！", catch: "揺るがない安心感を持つ頼れる守り役", desc: "ちょっとしたことでは動じない、どっしりとした落ち着きとタフさの持ち主です。困っている人を放っておけない面倒見の良さがあり、周囲から「いざという時に一番頼りになる」と信頼されるタイプです。", formation: "まもり アップ", partner: "ポカポカ族・イサマシ族" },
+  purichi:  { name: "プリチー族", frame: "#f4a3c7", soft: "#fff5fa", shadow: "#fad6e6", iconColor: "#f25c9f", chant: "プリチー！オレッチ トモダチ！ふくはウチー！", catch: "愛嬌たっぷりで場を明るくする人気者", desc: "自然な愛嬌があり、そこにいるだけで周囲の空気をパッと明るくするムードメーカーです。楽しいことや流行への感度が高く、人との距離をスッと縮めるのがとても上手なタイプです。", formation: "すばやさ アップ", partner: "ポカポカ族・イサマシ族" },
+  pokapoka: { name: "ポカポカ族", frame: "#8ed495", soft: "#f4fcf5", shadow: "#d2eed5", iconColor: "#43b54b", chant: "ポッカポカ！ナンカヨウカ！いっちょやーるカー！", catch: "そばにいると安心する優しさの癒やし系", desc: "穏やかでやさしい心を持ち、周囲の張り詰めた空気まで自然に和らげてしまう癒やし系タイプです。争いごとは好みませんが、大切な誰かを支える場面では驚くほどの粘り強さを発揮します。", formation: "かいふく アップ", partner: "プリチー族・ゴーケツ族" },
+  usurakage:{ name: "ウスラカゲ族", frame: "#8aa0d8", soft: "#f4f7ff", shadow: "#d3ddf5", iconColor: "#2b4fa3", chant: "ウースラカーゲ！おれたちの オーカーゲー！", catch: "冷静で知的、適度な距離を保つクール派", desc: "感情に流されず、一歩引いたところから状況を冷静に見極めるクールなタイプです。過度な馴れ合いよりも心地よい距離感を好み、一人で集中する時間を大切にしますが、信頼した相手にはとても一途です。", formation: "とりつき効果 アップ", partner: "ブキミー族・ニョロロン族" },
+  bukimi:   { name: "ブキミー族", frame: "#b894d9", soft: "#faf5ff", shadow: "#e2d4f2", iconColor: "#7b33a8", chant: "ブキミー！ギブミー！ヘルプミー！", catch: "鋭い観察眼を持つこだわりの探究者", desc: "普通の人が見落とすような細かい変化や、少しミステリアスで奥深い世界に惹かれるタイプです。好きな分野へのこだわりと集中力は高く、独自の視点から核心を突くひらめきを持っています。", formation: "とりつき効果 アップ", partner: "ウスラカゲ族・フシギ族" },
+  nyororon: { name: "ニョロロン族", frame: "#80d0ea", soft: "#f3fbff", shadow: "#cdecf7", iconColor: "#00a8e8", chant: "ニョロローン！デロローン！そろそろいいダローン！", catch: "しなやかにかわして進む自由人タイプ", desc: "どんな環境にもスルッと馴染んでしまう柔軟さの持ち主です。面倒なプレッシャーやピンチも、持ち前の要領の良さでひらりとかわして乗り切る、何かに縛られない自由な気質を持っています。", formation: "とりつきぼうぎょ アップ", partner: "フシギ族・ウスラカゲ族" }
+};
+
+function getTribeSvg(key) {
+  const t = tribesMaster[key], stroke = "#343b57";
+  let inner = "";
+  if (key === "isamashi") inner = `<path d="M50,76 C24,76 14,52 24,22 C30,39 40,49 50,49 C60,49 70,39 76,22 C86,52 76,76 50,76 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/><path d="M44,55 L50,42 L56,55 L50,62 Z" fill="${t.iconColor}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>`;
+  else if (key === "fushigi") inner = `<path d="M47,37 C50,33 56,35 55,40 C54,45 43,46 39,39 C34,30 43,20 55,21 C68,22 74,34 68,45 C63,53 51,53 50,62" fill="none" stroke="${stroke}" stroke-width="16" stroke-linecap="round"/><path d="M47,37 C50,33 56,35 55,40 C54,45 43,46 39,39 C34,30 43,20 55,21 C68,22 74,34 68,45 C63,53 51,53 50,62" fill="none" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round"/><circle cx="50" cy="77" r="6.5" fill="#ffffff" stroke="${stroke}" stroke-width="4"/>`;
+  else if (key === "gouketsu") inner = `<path d="M31,56 L31,37 C31,31 38,30 40,35 L40,31 C40,25 48,25 49,31 L49,28 C49,22 58,22 59,29 L59,33 C61,28 69,29 69,36 L69,56 C69,66 63,72 56,74 L56,81 L39,81 L39,74 C31,71 27,63 31,56 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/><path d="M40,35 L40,48 M49,31 L49,48 M59,33 L59,49" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/><path d="M31,54 C31,47 46,47 50,53 C53,58 48,64 38,63" fill="#ffffff" stroke="${stroke}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  else if (key === "purichi") inner = `<g transform="rotate(10 50 50)"><path d="M50,78 C50,78 20,58 20,37 C20,24 31,19 41,23 C46,25 49,29 50,32 C51,29 54,25 59,23 C69,19 80,24 80,37 C80,58 50,78 50,78 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="33" cy="34" rx="4.5" ry="7" transform="rotate(-25 33 34)" fill="${t.iconColor}" opacity="0.35"/></g>`;
+  else if (key === "pokapoka") inner = `<g transform="rotate(-8 50 50)"><circle cx="50" cy="27" r="14" fill="#ffffff" stroke="${stroke}" stroke-width="5"/><circle cx="72" cy="43" r="13.5" fill="#ffffff" stroke="${stroke}" stroke-width="5"/><circle cx="63" cy="69" r="14" fill="#ffffff" stroke="${stroke}" stroke-width="5"/><circle cx="37" cy="69" r="13.5" fill="#ffffff" stroke="${stroke}" stroke-width="5"/><circle cx="28" cy="43" r="14" fill="#ffffff" stroke="${stroke}" stroke-width="5"/><circle cx="50" cy="27" r="12" fill="#ffffff"/><circle cx="72" cy="43" r="11.5" fill="#ffffff"/><circle cx="63" cy="69" r="12" fill="#ffffff"/><circle cx="37" cy="69" r="11.5" fill="#ffffff"/><circle cx="28" cy="43" r="12" fill="#ffffff"/><circle cx="50" cy="50" r="10.5" fill="${t.iconColor}" stroke="${stroke}" stroke-width="4"/></g>`;
+  else if (key === "usurakage") inner = `<path d="M24,35 L44,44 C40,51 28,49 24,35 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/><path d="M76,35 L56,44 C60,51 72,49 76,35 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/><path d="M23,56 C36,68 64,68 77,56 C74,77 26,77 23,56 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/><path d="M38,63 L38,71 M50,64 L50,72 M62,63 L62,71" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>`;
+  else if (key === "bukimi") inner = `<path d="M35,34 L30,22 M50,31 L50,18 M65,34 L70,22" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/><path d="M16,51 C30,27 70,27 84,51 C70,75 30,75 16,51 Z" fill="#ffffff" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="50" cy="51" r="14.5" fill="${t.iconColor}" stroke="${stroke}" stroke-width="4"/><circle cx="50" cy="51" r="7" fill="${stroke}"/><circle cx="44" cy="45" r="3.5" fill="#ffffff"/>`;
+  else inner = `<path d="M34,27 C20,29 21,45 40,46 C61,47 76,41 75,54 C74,67 52,65 36,67 C25,68 23,76 28,80" fill="none" stroke="${stroke}" stroke-width="15" stroke-linecap="round"/><path d="M34,27 C20,29 21,45 40,46 C61,47 76,41 75,54 C74,67 52,65 36,67 C25,68 23,76 28,80" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/><ellipse cx="38" cy="27" rx="11" ry="8.5" fill="#ffffff" stroke="${stroke}" stroke-width="4"/><circle cx="35" cy="25" r="2.6" fill="${stroke}"/><path d="M49,27 L58,24 M54,25.5 L58,29" stroke="#e63946" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="${t.iconColor}" stroke="${stroke}" stroke-width="5"/><path d="M16,38 A38,38 0 0,1 84,38 A42,32 0 0,0 16,38 Z" fill="#ffffff" opacity="0.22"/>${inner}</svg>`;
+}
+
+const tqQuestions = [
+  { q: "休日の過ごし方として一番しっくりくるのは？", choices: [
+    { text: "外に出て思いっきり体を動かしたり遊びに行ったりする", pts: { isamashi: 2, gouketsu: 1 } },
+    { text: "友人とおしゃべりしたり、話題のスポットへ出かける", pts: { purichi: 2, pokapoka: 1 } },
+    { text: "部屋で好きな趣味や作品にとことん没頭して過ごす", pts: { usurakage: 2, bukimi: 1 } },
+    { text: "予定を決めず、気の向くままマイペースにのんびり過ごす", pts: { nyororon: 2, fushigi: 1 } }
+  ]},
+  { q: "周囲のグループや仲間内での立ち位置はどれに近い？", choices: [
+    { text: "みんなを引っ張るリーダーや先陣を切る役割", pts: { isamashi: 2, purichi: 1 } },
+    { text: "困っている人を支える頼れるまとめ役", pts: { gouketsu: 2, pokapoka: 1 } },
+    { text: "「少し変わっているね」と言われる独自のポジション", pts: { fushigi: 2, bukimi: 1 } },
+    { text: "気づくと輪の中からスッと抜けている自由な立ち位置", pts: { nyororon: 2, usurakage: 1 } }
+  ]},
+  { q: "もし不思議な力を1つだけ使えるとしたら、どれを選ぶ？", choices: [
+    { text: "どんな壁でも打ち砕ける圧倒的なパワー", pts: { gouketsu: 2, isamashi: 1 } },
+    { text: "みんなの元気や体力を回復させる癒やしの力", pts: { pokapoka: 2, purichi: 1 } },
+    { text: "未来を見通したり空を飛んだりする不思議な力", pts: { fushigi: 2, nyororon: 1 } },
+    { text: "気配を消したり、誰かの秘密を見抜いたりする力", pts: { usurakage: 2, bukimi: 1 } }
+  ]},
+  { q: "大きなピンチや難しい課題に直面したとき、どう行動しがち？", choices: [
+    { text: "気合と行動力で正面から突破していく", pts: { isamashi: 2, gouketsu: 1 } },
+    { text: "持ち前のノリや明るさで空気を変えて乗り切る", pts: { purichi: 2, nyororon: 1 } },
+    { text: "まずは一息ついて、自分のできることから着実に進める", pts: { pokapoka: 2, fushigi: 1 } },
+    { text: "冷静に状況を分析して、一番確実なルートを選ぶ", pts: { bukimi: 2, usurakage: 1 } }
+  ]},
+  { q: "「素敵だな」「惹かれるな」と感じやすいのはどんなもの？", choices: [
+    { text: "どっしりとした重厚感や、頼もしくて強さを感じるもの", pts: { gouketsu: 2, isamashi: 1 } },
+    { text: "華やかで可愛かったり、流行を感じたりするもの", pts: { purichi: 2, fushigi: 1 } },
+    { text: "少しミステリアスだったり、ダークで奥深い雰囲気のもの", pts: { bukimi: 2, usurakage: 1 } },
+    { text: "ほっとするような温かみのあるものや、ゆるい雰囲気", pts: { pokapoka: 2, nyororon: 1 } }
+  ]},
+  { q: "親しい人から相談を受けたとき、どう向き合うことが多い？", choices: [
+    { text: "「一緒に頑張ろう」と背中を押して熱く励ます", pts: { isamashi: 2, pokapoka: 1 } },
+    { text: "「わかるよ」と共感しながら話をたくさん聞く", pts: { purichi: 2, gouketsu: 1 } },
+    { text: "独自の視点から、ちょっと意外なアイデアを提案する", pts: { fushigi: 2, bukimi: 1 } },
+    { text: "「まあなんとかなるよ」と軽く受け流して気持ちをほぐす", pts: { nyororon: 2, usurakage: 1 } }
+  ]},
+  { q: "自分自身の「強み」に一番近いと思うのは？", choices: [
+    { text: "誰にでも優しく、周りの気持ちを和らげられるところ", pts: { pokapoka: 2, purichi: 1 } },
+    { text: "落ち着いて構えていて、いざという時に頼られるところ", pts: { gouketsu: 2, isamashi: 1 } },
+    { text: "細かいことによく気づき、こだわりを持って探究できるところ", pts: { bukimi: 2, fushigi: 1 } },
+    { text: "感情に振り回されすぎず、冷静に物事を見られるところ", pts: { usurakage: 2, nyororon: 1 } }
+  ]},
+  { q: "もし妖怪になってさくらニュータウンを歩くとしたら何をする？", choices: [
+    { text: "面白そうなものや美味しいものを探してマイペースに散歩する", pts: { fushigi: 2, purichi: 1 } },
+    { text: "人混みをすり抜けて、お気に入りの昼寝スポットを探す", pts: { nyororon: 2, pokapoka: 1 } },
+    { text: "夜の街を静かに歩き回り、たまに気配で人を驚かせてみる", pts: { usurakage: 2, gouketsu: 1 } },
+    { text: "街の人の秘密や面白いウワサをこっそり観察してみる", pts: { bukimi: 2, isamashi: 1 } }
+  ]}
+];
+
+const tqOrder = ["isamashi", "fushigi", "gouketsu", "purichi", "pokapoka", "usurakage", "bukimi", "nyororon"];
+document.getElementById("tq-grid-preview").innerHTML = tqOrder.map(k => `<div class="preview-item">${getTribeSvg(k)}<span class="preview-name">${tribesMaster[k].name.replace("族", "")}</span></div>`).join("");
+
+let tqIdx = 0, tqScores = {}, tqFinalKey = "";
+function tqShowScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function tqStartQuiz() {
+  tqIdx = 0; tqScores = { isamashi: 0, fushigi: 0, gouketsu: 0, purichi: 0, pokapoka: 0, usurakage: 0, bukimi: 0, nyororon: 0 };
+  document.getElementById("tq-copy-msg").textContent = "";
+  tqShowScreen("tq-screen-quiz"); tqRenderQuestion();
+}
+function tqRenderQuestion() {
+  const qData = tqQuestions[tqIdx], total = tqQuestions.length;
+  document.getElementById("tq-badge").textContent = `第 ${tqIdx + 1} 問 / 全 ${total} 問`;
+  const pct = Math.round((tqIdx / total) * 100);
+  document.getElementById("tq-pct").textContent = `${pct}%`;
+  document.getElementById("tq-progress-fill").style.width = `${pct}%`;
+  document.getElementById("tq-question-text").textContent = qData.q;
+  const listEl = document.getElementById("tq-choices-list"); listEl.innerHTML = "";
+  qData.choices.forEach((choice, idx) => {
+    const btn = document.createElement("button"); btn.className = "choice-btn";
+    btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${choice.text}</span>`;
+    btn.onclick = () => {
+      for (const [k, v] of Object.entries(choice.pts)) tqScores[k] += v;
+      tqIdx++;
+      if (tqIdx < total) tqRenderQuestion();
+      else { tqShowScreen("tq-screen-summon"); setTimeout(tqShowResult, 650); }
+    };
+    listEl.appendChild(btn);
+  });
+}
+function tqShowResult() {
+  let maxScore = -1, candidates = [];
+  for (const [k, v] of Object.entries(tqScores)) {
+    if (v > maxScore) { maxScore = v; candidates = [k]; }
+    else if (v === maxScore) candidates.push(k);
+  }
+  tqFinalKey = candidates[Math.floor(Math.random() * candidates.length)];
+  const res = tribesMaster[tqFinalKey];
+  const heroEl = document.getElementById("tq-result-hero");
+  heroEl.style.background = res.soft; heroEl.style.boxShadow = `0 4px 0 ${res.shadow}`;
+  document.getElementById("tq-medal-frame").innerHTML = getTribeSvg(tqFinalKey);
+  document.getElementById("tq-tribe-name").textContent = res.name;
+  document.getElementById("tq-chant").textContent = res.chant;
+  document.getElementById("tq-catch").textContent = res.catch;
+  document.getElementById("tq-desc").textContent = res.desc;
+  document.getElementById("tq-formation").textContent = res.formation;
+  document.getElementById("tq-partner").textContent = res.partner;
+  const totalPts = Object.values(tqScores).reduce((a, b) => a + b, 0) || 1;
+  const sorted = Object.entries(tqScores).sort((a, b) => b[1] - a[1]);
+  document.getElementById("tq-stats-bars").innerHTML = sorted.map(([k, v]) => {
+    const t = tribesMaster[k], pct = Math.round((v / totalPts) * 100);
+    return `<div class="stat-row"><div class="stat-icon">${getTribeSvg(k)}</div><span class="stat-name">${t.name.replace("族","")}</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct}%; background:${t.frame};"></div></div><span class="stat-pct">${pct}%</span></div>`;
+  }).join("");
+  tqShowScreen("tq-screen-result");
+}
+function tqCopyResult() {
+  const res = tribesMaster[tqFinalKey], msgEl = document.getElementById("tq-copy-msg");
+  const text = `【妖怪種族診断】\n私の妖怪種族は「${res.name}」でした。\n（${res.catch}）`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => { msgEl.textContent = "診断結果をコピーしました。"; }).catch(() => fbCopy(text, msgEl));
+  } else fbCopy(text, msgEl);
+}
+function fbCopy(t, el) {
+  const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); el.textContent = "診断結果をコピーしました。"; } catch(e) { el.textContent = "コピーに失敗しました。"; }
+  document.body.removeChild(ta);
+}
+</script>
+</body>
+</html>
