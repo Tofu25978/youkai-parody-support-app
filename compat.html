@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相性診断｜幸せの黄色い列車</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .cp-start-box { text-align: center; }
+  .cp-emblem-wrap { width: 90px; height: 90px; margin: 0 auto 10px; }
+  .cp-heading { font-size: 1.2rem; font-weight: 900; margin-bottom: 5px; }
+  .cp-desc { font-size: 0.84rem; font-weight: 700; color: #6b7391; line-height: 1.6; margin-bottom: 16px; }
+  .cp-mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 520px) { .cp-mode-grid { grid-template-columns: 1fr; } }
+  .cp-mode-card {
+    background: #fff; border: 3px solid #343b57; border-radius: 18px; padding: 16px 14px;
+    cursor: pointer; box-shadow: 0 3px 0 #d6deef; font-family: inherit; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .cp-mode-card.create-card { background: #fff9ec; }
+  .cp-mode-card.check-card  { background: #fff5f8; }
+  .cp-mode-pill { display: inline-block; background: #fff; border: 2px solid #343b57; border-radius: 999px; font-size: 0.66rem; font-weight: 900; padding: 2px 10px; margin-bottom: 8px; }
+  .cp-mode-icon { width: 50px; height: 50px; margin: 0 auto 8px; }
+  .cp-mode-title { font-size: 1rem; font-weight: 900; margin-bottom: 4px; }
+  .cp-mode-sub { font-size: 0.76rem; font-weight: 700; color: #5b6380; line-height: 1.45; margin-bottom: 10px; flex: 1; }
+  .cp-action-pill { display: inline-block; padding: 5px 16px; border-radius: 999px; border: 2px solid #343b57; font-size: 0.78rem; font-weight: 900; background: linear-gradient(180deg, #ffea9f 0%, #ffd56b 100%); }
+  .check-card .cp-action-pill { background: linear-gradient(180deg, #ffd6e7 0%, #f7b2ce 100%); }
+
+  .cp-saved-bar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; background: #fff9ec; border: 2.5px solid #343b57; border-radius: 14px;
+    cursor: pointer; font-family: inherit; color: #343b57; margin-bottom: 10px; text-align: left;
+  }
+  .cp-rank-banner-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 14px; background: #f3f9ff; border: 3px solid #343b57; border-radius: 16px;
+    cursor: pointer; font-family: inherit; color: #343b57; box-shadow: 0 3px 0 #d4e6f7; text-align: left;
+  }
+  .cp-rank-banner-left { display: flex; align-items: center; gap: 10px; }
+  .cp-rank-banner-icon { width: 36px; height: 36px; flex-shrink: 0; }
+  .cp-rank-count-pill { flex-shrink: 0; background: #fff; border: 2px solid #343b57; border-radius: 999px; padding: 3px 11px; font-size: 0.76rem; font-weight: 900; }
+
+  .cp-section-card { background: #fff; border: 2.5px solid #343b57; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .cp-sec-heading { font-size: 0.86rem; font-weight: 900; border-left: 4px solid #8abce8; padding-left: 8px; margin-bottom: 10px; }
+  .cp-code-input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.04em; font-weight: 700; font-size: 0.88rem; }
+  .cp-my-hero { border-radius: 20px; border: 3px solid #343b57; padding: 18px 14px; text-align: center; margin-bottom: 14px; }
+  .cp-my-icon-frame { width: 86px; height: 86px; margin: 0 auto 10px; border-radius: 50%; background: #fff; border: 3px solid #343b57; padding: 5px; }
+  .cp-my-icon-frame svg { width: 100%; height: 100%; }
+  .cp-type-pill { display: inline-block; background: #fff; border: 2px solid #343b57; border-radius: 999px; font-size: 0.72rem; font-weight: 900; padding: 2px 12px; margin-bottom: 6px; }
+  .cp-my-type-name { font-size: 1.4rem; font-weight: 900; margin-bottom: 6px; }
+  .cp-my-type-desc { font-size: 0.84rem; font-weight: 700; color: #4b5373; line-height: 1.6; }
+  .cp-code-box { background: #f6f8fc; border: 2.5px dashed #343b57; border-radius: 15px; padding: 14px; text-align: center; margin-bottom: 10px; }
+  .cp-code-value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.03em; margin-bottom: 10px; word-break: break-all; background: #fff; border: 2px solid #d6deef; border-radius: 10px; padding: 8px 10px; }
+  .cp-err-msg { font-size: 0.78rem; font-weight: 900; color: #c94a5a; margin-top: 8px; min-height: 18px; text-align: center; }
+  .cp-stat-name { width: 104px; font-weight: 900; flex-shrink: 0; }
+  .cp-stat-val { width: 38px; text-align: right; font-weight: 900; }
+
+  .cp-match-hero { background: #fff6f9; border: 3px solid #343b57; border-radius: 20px; padding: 18px 14px; text-align: center; margin-bottom: 14px; }
+  .cp-match-avatars { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
+  .cp-pair-person { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 124px; }
+  .cp-pair-avatar { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 2.5px solid #343b57; padding: 4px; }
+  .cp-pair-avatar svg { width: 100%; height: 100%; }
+  .cp-pair-name { background: #fff; border: 2px solid #343b57; border-radius: 10px; padding: 2px 9px; font-size: 0.75rem; font-weight: 900; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-pair-type { font-size: 0.66rem; font-weight: 700; color: #6b7391; }
+  .cp-score-ring { width: 132px; height: 132px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid #343b57; padding: 10px; display: flex; align-items: center; justify-content: center; }
+  .cp-score-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; border: 2.5px solid #343b57; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cp-score-num { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+  .cp-score-num span { font-size: 0.95rem; }
+  .cp-match-title { font-size: 1.25rem; font-weight: 900; margin-bottom: 6px; }
+  .cp-match-catch { display: inline-block; background: #ffeaa6; border: 2px solid #343b57; border-radius: 999px; padding: 3px 13px; font-size: 0.76rem; font-weight: 900; }
+
+  .cp-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .cp-dual-grid { grid-template-columns: 1fr; } }
+  .cp-aspect-card { border: 2.5px solid #343b57; border-radius: 16px; padding: 14px; text-align: left; }
+  .cp-aspect-card.friend { background: #f3f9ff; }
+  .cp-aspect-card.love   { background: #fff5f8; }
+  .cp-aspect-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 2px dashed rgba(52, 59, 87, 0.2); }
+  .cp-aspect-text { font-size: 0.81rem; font-weight: 700; color: #4b5373; line-height: 1.6; }
+  .cp-topic-box { background: #fff9ec; border: 2.5px solid #343b57; border-radius: 15px; padding: 13px 15px; margin-bottom: 14px; text-align: left; }
+
+  .cp-rank-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+  .cp-rank-card { display: flex; align-items: center; gap: 10px; background: #fff; border: 2.5px solid #343b57; border-radius: 15px; padding: 10px 12px; cursor: pointer; }
+  .cp-rank-num { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid #343b57; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 900; background: #f6f8fc; }
+  .cp-rank-num.r1 { background: #ffea9f; } .cp-rank-num.r2 { background: #e3ebf7; } .cp-rank-num.r3 { background: #f9dcc8; }
+  .cp-rank-icons { display: flex; align-items: center; flex-shrink: 0; }
+  .cp-rank-icon-mini { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #343b57; background: #fff; padding: 2px; }
+  .cp-rank-icon-mini.second { margin-left: -9px; }
+  .cp-rank-icon-mini svg { width: 100%; height: 100%; }
+  .cp-rank-info { flex: 1; min-width: 0; }
+  .cp-rank-names { font-size: 0.86rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-rank-title { font-size: 0.72rem; font-weight: 700; color: #6b7391; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-rank-score { flex-shrink: 0; font-size: 1.08rem; font-weight: 900; }
+  .cp-rank-del-btn { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #343b57; background: #fff; font-family: inherit; font-size: 0.74rem; font-weight: 900; color: #6b7391; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cp-empty-rank { text-align: center; padding: 24px 14px; background: #f6f8fc; border: 2.5px dashed #8a95b5; border-radius: 15px; font-size: 0.84rem; font-weight: 700; color: #5b6380; margin-bottom: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">幸せの黄色い列車</a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">ホーム</a>
+      <a href="world.html" class="nav-link">世界観</a>
+      <a href="event.html" class="nav-link active">イベント</a>
+      <a href="box.html" class="nav-link">匿名箱</a>
+    </div>
+  </div>
+</nav>
+
+<main class="tool-container">
+  <div class="back-bar">
+    <a href="event.html" class="back-link">← イベント一覧にもどる</a>
+  </div>
+
+  <div class="app-shell">
+    <div class="app-shell-head">
+      <span class="page-badge" style="margin-bottom:4px;">COMPATIBILITY CHECKER</span>
+      <h1 class="page-title" style="font-size:1.45rem; margin-bottom:0;">相性診断</h1>
+    </div>
+
+    <div class="app-shell-body">
+      <div id="cp-screen-start" class="screen active">
+        <div class="cp-start-box">
+          <div class="cp-emblem-wrap"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#f3f9ff" stroke="#343b57" stroke-width="5"/><circle cx="37" cy="51" r="19" fill="#8bbde8" stroke="#343b57" stroke-width="4"/><circle cx="63" cy="51" r="19" fill="#f4a3c7" stroke="#343b57" stroke-width="4"/><path d="M50,35 C55,42 55,60 50,67 C45,60 45,42 50,35 Z" fill="#ffeaa6" stroke="#343b57" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+          <h2 class="cp-heading">コードでわかる2人の相性</h2>
+          <p class="cp-desc">質問に答えると、あなたの名前とタイプが入った「相性コード」が発行されます。<br>他の人のコードを入力するだけで、相手の名前も自動で表示されて相性がわかります。</p>
+
+          <div class="cp-mode-grid">
+            <button type="button" class="cp-mode-card create-card" onclick="cpOpenSetupScreen()">
+              <span class="cp-mode-pill">はじめての方</span>
+              <div class="cp-mode-icon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#ffeaa6" stroke="#343b57" stroke-width="5"/><path d="M36,41 C36,31 64,31 64,42 C64,50 50,51 50,59" fill="none" stroke="#343b57" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="71" r="4.5" fill="#343b57"/></svg></div>
+              <div class="cp-mode-title">自分のコードを作る</div>
+              <div class="cp-mode-sub">6つの質問に答えて、自分のタイプと相性コードを発行します。</div>
+              <span class="cp-action-pill">診断をはじめる</span>
+            </button>
+
+            <button type="button" class="cp-mode-card check-card" onclick="cpOpenDirectCheckScreen()">
+              <span class="cp-mode-pill">コードをお持ちの方</span>
+              <div class="cp-mode-icon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="#f4a3c7" stroke="#343b57" stroke-width="5"/><path d="M50,71 C50,71 27,56 27,40 C27,31 35,27 42,30 C46,32 49,35 50,38 C51,35 54,32 58,30 C65,27 73,31 73,40 C73,56 50,71 50,71 Z" fill="#fff" stroke="#343b57" stroke-width="4.5" stroke-linejoin="round"/></svg></div>
+              <div class="cp-mode-title">コードで相性を調べる</div>
+              <div class="cp-mode-sub">自分と相手のコードを入力して、2人の相性をチェックします。</div>
+              <span class="cp-action-pill">相性を調べる</span>
+            </button>
+          </div>
+
+          <button type="button" id="cp-saved-bar" class="cp-saved-bar" style="display:none;" onclick="cpOpenSavedMyResult()">
+            <div><div style="font-size:0.74rem; font-weight:900; color:#9e761e;">保存済みのあなたのコード</div><div style="font-size:0.86rem; font-weight:900;" id="cp-saved-bar-label"></div></div>
+            <span class="cp-rank-count-pill">ひらく</span>
+          </button>
+
+          <button type="button" class="cp-rank-banner-btn" onclick="cpOpenRankingScreen()">
+            <div class="cp-rank-banner-left">
+              <div class="cp-rank-banner-icon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#343b57" stroke-width="5"/><path d="M26,72 L26,46 L42,46 L42,72 Z" fill="#e3ebf7" stroke="#343b57" stroke-width="3.5" stroke-linejoin="round"/><path d="M42,72 L42,30 L58,30 L58,72 Z" fill="#ffea9f" stroke="#343b57" stroke-width="3.5" stroke-linejoin="round"/><path d="M58,72 L58,54 L74,54 L74,72 Z" fill="#f9dcc8" stroke="#343b57" stroke-width="3.5" stroke-linejoin="round"/></svg></div>
+              <div><div style="font-size:0.92rem; font-weight:900;">過去の相性ランキング</div><div style="font-size:0.74rem; font-weight:700; color:#5b6380;">これまでに調べた相性結果を順位で見返せます</div></div>
+            </div>
+            <span class="cp-rank-count-pill" id="cp-start-rank-count">0件</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="cp-screen-setup" class="screen">
+        <div class="cp-section-card">
+          <h2 class="cp-heading" style="margin-bottom:6px;">診断をはじめる前に</h2>
+          <p class="cp-desc" style="margin-bottom:14px;">入力した名前は相性コードの中に保存され、相手がコードを読み込んだときにも自動で表示されます。</p>
+          <div class="field-group"><label class="field-label">あなたの名前</label><input type="text" class="text-input" id="cp-inp-my-name-quiz" maxlength="14" placeholder="名前を入力"></div>
+          <button type="button" class="btn-main" onclick="cpStartQuiz()">質問へすすむ</button>
+        </div>
+        <button type="button" class="btn-sub" onclick="cpShowScreen('cp-screen-start')">トップにもどる</button>
+      </div>
+
+      <div id="cp-screen-quiz" class="screen">
+        <div class="progress-wrap"><div class="progress-meta"><span id="cp-q-badge" class="q-badge">第 1 問 / 全 6 問</span><span id="cp-q-pct" style="color:#5b6380;">0%</span></div><div class="progress-track"><div id="cp-progress-fill" class="progress-fill"></div></div></div>
+        <div class="question-box"><h2 id="cp-question-text" class="question-text"></h2></div>
+        <div id="cp-choices-list" class="choices-list"></div>
+      </div>
+
+      <div id="cp-screen-my-result" class="screen">
+        <div id="cp-my-hero" class="cp-my-hero">
+          <div id="cp-my-icon-frame" class="cp-my-icon-frame"></div>
+          <span class="cp-type-pill" id="cp-my-name-pill">あなたのタイプ</span>
+          <div id="cp-my-type-name" class="cp-my-type-name"></div>
+          <p id="cp-my-type-desc" class="cp-my-type-desc"></p>
+        </div>
+        <div class="cp-section-card"><h3 class="cp-sec-heading">あなたのバランス</h3><div id="cp-my-stats-bars"></div></div>
+        <div class="cp-section-card">
+          <div class="cp-code-box"><div style="font-size:0.74rem; font-weight:900; color:#6b7391; margin-bottom:5px;">あなたの相性コード</div><div id="cp-my-code-display" class="cp-code-value"></div><button type="button" class="btn-main" onclick="cpCopyMyCode()">コードをコピーする</button><div id="cp-my-copy-msg" class="copy-msg" style="margin-top:6px; margin-bottom:0;"></div></div>
+          <p style="font-size:0.76rem; font-weight:700; color:#5b6380; text-align:center;">※このコードには名前も含まれているため、大文字・小文字を変えずにそのままお渡しください。</p>
+        </div>
+        <div class="cp-section-card">
+          <h3 class="cp-sec-heading">他の人との相性を調べる</h3>
+          <div class="field-group"><label class="field-label">相手の相性コード</label><input type="text" class="text-input cp-code-input" id="cp-inp-partner-code-from-my" placeholder="相手のコードを貼り付け"></div>
+          <button type="button" class="btn-pink" onclick="cpCheckFromMyResult()">この人との相性を見る</button>
+          <div id="cp-err-from-my" class="cp-err-msg"></div>
+        </div>
+        <div class="nav-row" style="margin-top:0;"><button type="button" class="btn-sub" onclick="cpOpenRankingScreen()">ランキングを見る</button><button type="button" class="btn-sub" onclick="cpOpenSetupScreen()">診断をやり直す</button></div>
+        <button type="button" class="btn-sub" onclick="cpShowScreen('cp-screen-start')">トップにもどる</button>
+      </div>
+
+      <div id="cp-screen-direct" class="screen">
+        <div class="cp-section-card">
+          <h2 class="cp-heading" style="margin-bottom:6px;">コードを入力して相性チェック</h2>
+          <p class="cp-desc" style="margin-bottom:14px;">自分と相手の相性コードを貼り付けてください。それぞれの名前はコードから自動で読み込まれます。</p>
+          <div class="field-group"><label class="field-label">あなたの相性コード</label><input type="text" class="text-input cp-code-input" id="cp-inp-direct-my-code" placeholder="自分のコードを貼り付け"></div>
+          <div class="field-group"><label class="field-label">相手の相性コード</label><input type="text" class="text-input cp-code-input" id="cp-inp-direct-partner-code" placeholder="相手のコードを貼り付け"></div>
+          <button type="button" class="btn-pink" onclick="cpCheckFromDirect()">2人の相性を調べる</button>
+          <div id="cp-err-direct" class="cp-err-msg"></div>
+        </div>
+        <button type="button" class="btn-sub" onclick="cpShowScreen('cp-screen-start')">トップにもどる</button>
+      </div>
+
+      <div id="cp-screen-match" class="screen">
+        <div class="cp-match-hero">
+          <div class="cp-match-avatars">
+            <div class="cp-pair-person"><div class="cp-pair-avatar" id="cp-match-icon-1"></div><div class="cp-pair-name" id="cp-match-name-1"></div><div class="cp-pair-type" id="cp-match-type-1"></div></div>
+            <div class="cp-pair-bridge"><svg viewBox="0 0 40 40"><path d="M10,10 L30,30 M30,10 L10,30" stroke="#6b7391" stroke-width="4.5" stroke-linecap="round"/></svg></div>
+            <div class="cp-pair-person"><div class="cp-pair-avatar" id="cp-match-icon-2"></div><div class="cp-pair-name" id="cp-match-name-2"></div><div class="cp-pair-type" id="cp-match-type-2"></div></div>
+          </div>
+          <div class="cp-score-ring" id="cp-match-score-ring"><div class="cp-score-inner"><span style="font-size:0.68rem; font-weight:900; color:#6b7391;">相性度</span><div class="cp-score-num" id="cp-match-score">0<span>%</span></div></div></div>
+          <div class="cp-match-title" id="cp-match-title"></div>
+          <span class="cp-match-catch" id="cp-match-catch"></span>
+        </div>
+        <div class="cp-section-card"><h3 class="cp-sec-heading">2人の関係性</h3><p id="cp-match-desc" style="font-size:0.88rem; font-weight:700; color:#4b5373; line-height:1.7;"></p></div>
+        <div class="cp-dual-grid">
+          <div class="cp-aspect-card friend"><div class="cp-aspect-head"><svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#343b57" stroke-width="2.5"/><path d="M20,9 L23,16 L30,17 L25,22 L26,29 L20,25 L14,29 L15,22 L10,17 L17,16 Z" fill="#8bbde8" stroke="#343b57" stroke-width="2" stroke-linejoin="round"/></svg><span style="font-size:0.9rem; font-weight:900;">友情の相性</span></div><p class="cp-aspect-text" id="cp-match-friend-desc"></p></div>
+          <div class="cp-aspect-card love"><div class="cp-aspect-head"><svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#343b57" stroke-width="2.5"/><path d="M20,30 C20,30 10,23 10,16.5 C10,13 13,11 16,12.5 C18,13.5 19.5,15 20,16 C20.5,15 22,13.5 24,12.5 C27,11 30,13 30,16.5 C30,23 20,30 20,30 Z" fill="#f4a3c7" stroke="#343b57" stroke-width="2" stroke-linejoin="round"/></svg><span style="font-size:0.9rem; font-weight:900;">恋愛の相性</span></div><p class="cp-aspect-text" id="cp-match-love-desc"></p></div>
+        </div>
+        <div class="cp-section-card"><h3 class="cp-sec-heading">2人のバランス</h3><div id="cp-match-bars"></div></div>
+        <div class="cp-topic-box"><div style="font-size:0.74rem; font-weight:900; color:#9e761e; margin-bottom:3px;">2人におすすめの話題・過ごし方</div><div style="font-size:0.85rem; font-weight:700; line-height:1.55;" id="cp-match-topic"></div></div>
+        <button type="button" class="btn-sub" onclick="cpCopyMatchResult()">相性結果をコピーする</button>
+        <div id="cp-match-copy-msg" class="copy-msg" style="text-align:center;"></div>
+        <div class="nav-row" style="margin-top:0;"><button type="button" class="btn-main" style="flex:1;" onclick="cpBackToPartnerInput()">別の人とも調べる</button><button type="button" class="btn-sub" style="flex:1; margin-bottom:0;" onclick="cpOpenRankingScreen()">ランキングを見る</button></div>
+        <button type="button" class="btn-sub" style="margin-top:10px;" onclick="cpShowScreen('cp-screen-start')">トップにもどる</button>
+      </div>
+
+      <div id="cp-screen-ranking" class="screen">
+        <div class="cp-section-card">
+          <h2 class="cp-heading" style="margin-bottom:4px;">過去の相性ランキング</h2>
+          <p class="cp-desc" style="margin-bottom:14px;">この端末に保存されている過去の診断結果を、相性度の高い順に表示しています。項目を押すと詳細を見返せます。</p>
+          <div id="cp-ranking-container"></div>
+          <button type="button" class="btn-sub" id="cp-btn-clear-all-rank" onclick="cpConfirmClearAllHistory()" style="display:none; color:#a84654;">履歴をすべて消す</button>
+        </div>
+        <button type="button" class="btn-main" onclick="cpShowScreen('cp-screen-start')">トップにもどる</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const CP_STORAGE_MY_CODE_KEY = "yokai_compat_my_code_v2";
+const CP_STORAGE_HISTORY_KEY = "yokai_compat_history_v2";
+let cpMemoryHistory = [];
+function cpSafeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function cpSafeSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function cpLoadHistory() { const r = cpSafeGet(CP_STORAGE_HISTORY_KEY); if (r) { try { const p = JSON.parse(r); if (Array.isArray(p)) { cpMemoryHistory = p; return p; } } catch (e) {} } return cpMemoryHistory; }
+function cpSaveHistoryList(l) { cpMemoryHistory = l; cpSafeSet(CP_STORAGE_HISTORY_KEY, JSON.stringify(l)); cpUpdateStartWidgets(); }
+function escapeHtml(s) { return (s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function escapeAttr(s) { return (s || "").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+
+const cpTypeMaster = {
+  A: { name: "まっすぐ熱血タイプ", bg: "#fff5f6", shadow: "#f7d4d7", accent: "#ef949b", desc: "思い立ったらすぐ行動するエネルギッシュな気質です。裏表がなく正直なところが魅力で、一緒にいる人に元気を分けられます。" },
+  B: { name: "ひらめきマイペースタイプ", bg: "#fffdf2", shadow: "#f7ebc1", accent: "#edd06b", desc: "ユニークな発想と自分のペースを大切にする個性派気質です。ちょっとした一言やアイデアで周囲を笑顔にするセンスがあります。" },
+  C: { name: "頼れる守り役タイプ", bg: "#fff8f2", shadow: "#f9dcc8", accent: "#f2a674", desc: "落ち着いた判断力と温かさをあわせ持つ安心感の塊です。困っている人に自然と手を差し伸べられる頼もしい存在です。" },
+  D: { name: "明るさムードメーカータイプ", bg: "#fff5fa", shadow: "#fad6e6", accent: "#f4a3c7", desc: "人懐っこさとノリの良さで、その場の空気をパッと明るくする人気者気質です。誰とでも打ち解ける距離の縮め方が上手です。" },
+  E: { name: "ほっこり癒やし系タイプ", bg: "#f4fcf5", shadow: "#d2eed5", accent: "#8ed495", desc: "やわらかい雰囲気と高い共感力を持った優しい気質です。そばにいるだけで相手がホッとできる安心感を生み出します。" },
+  F: { name: "クールな観察者タイプ", bg: "#f4f7ff", shadow: "#d3ddf5", accent: "#8aa0d8", desc: "感情に流されず、一歩引いた目線で物事を丁寧に見られる知性派です。心地よい距離感を保ちつつ、信頼した相手にはとても一途です。" },
+  G: { name: "こだわり探究者タイプ", bg: "#faf5ff", shadow: "#e2d4f2", accent: "#b894d9", desc: "自分の好きなことや興味のある分野を深く掘り下げる集中力の持ち主です。独自の視点とミステリアスな雰囲気が魅力です。" },
+  H: { name: "風まかせの自由人タイプ", bg: "#f3fbff", shadow: "#cdecf7", accent: "#80d0ea", desc: "どんな空気にも柔軟に馴染み、縛られず軽やかに過ごす自由な気質です。相手の個性もそのまま受け止められる懐の広さがあります。" }
+};
+
+function cpGetTypeIconSvg(tChar) {
+  const s = "#343b57", t = cpTypeMaster[tChar] || cpTypeMaster.D;
+  let inner = "";
+  if (tChar === "A") inner = `<path d="M50,18 C58,31 73,40 73,58 C73,72 62,81 50,81 C38,81 27,72 27,58 C27,45 34,37 39,31 C40,39 45,42 47,36 C49,30 48,23 50,18 Z" fill="#fff" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/><path d="M50,48 C56,55 59,61 59,68 C59,74 55,78 50,78 C45,78 41,74 41,68 C41,60 46,53 50,48 Z" fill="${t.accent}" stroke="${s}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  else if (tChar === "B") inner = `<path d="M50,23 C37,23 29,33 29,44 C29,52 35,57 38,63 L62,63 C65,57 71,52 71,44 C71,33 63,23 50,23 Z" fill="#fff" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/><rect x="40" y="64" width="20" height="12" rx="4" fill="#ffeaa6" stroke="${s}" stroke-width="4"/><path d="M20,38 L14,35 M80,38 L86,35 M50,15 L50,9" stroke="${s}" stroke-width="4" stroke-linecap="round"/>`;
+  else if (tChar === "C") inner = `<path d="M26,26 L50,19 L74,26 L74,50 C74,66 62,76 50,82 C38,76 26,66 26,50 Z" fill="#fff" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/><path d="M50,33 L54,43 L64,44 L56,51 L58,61 L50,56 L42,61 L44,51 L36,44 L46,43 Z" fill="${t.accent}" stroke="${s}" stroke-width="3" stroke-linejoin="round"/>`;
+  else if (tChar === "D") inner = `<circle cx="50" cy="24" r="8" fill="#fff" stroke="${s}" stroke-width="3.5"/><circle cx="72" cy="36" r="8" fill="#fff" stroke="${s}" stroke-width="3.5"/><circle cx="72" cy="64" r="8" fill="#fff" stroke="${s}" stroke-width="3.5"/><circle cx="50" cy="76" r="8" fill="#fff" stroke="${s}" stroke-width="3.5"/><circle cx="28" cy="64" r="8" fill="#fff" stroke="${s}" stroke-width="3.5"/><circle cx="28" cy="36" r="8" fill="#fff" stroke="${s}" stroke-width="3.5"/><circle cx="50" cy="50" r="19" fill="#ffeaa6" stroke="${s}" stroke-width="4.5"/>`;
+  else if (tChar === "E") inner = `<circle cx="38" cy="38" r="14" fill="#fff" stroke="${s}" stroke-width="4"/><circle cx="62" cy="38" r="14" fill="#fff" stroke="${s}" stroke-width="4"/><circle cx="38" cy="60" r="14" fill="#fff" stroke="${s}" stroke-width="4"/><circle cx="62" cy="60" r="14" fill="#fff" stroke="${s}" stroke-width="4"/><circle cx="50" cy="49" r="6" fill="${t.accent}" stroke="${s}" stroke-width="3"/><path d="M50,62 Q52,75 45,83" fill="none" stroke="${s}" stroke-width="4.5" stroke-linecap="round"/>`;
+  else if (tChar === "F") inner = `<path d="M57,24 C40,26 28,40 30,57 C32,73 47,82 63,76 C50,74 44,63 45,49 C46,38 51,30 57,24 Z" fill="#fff" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/><path d="M68,28 L71,35 L78,37 L71,40 L68,47 L65,40 L58,37 L65,35 Z" fill="#ffeaa6" stroke="${s}" stroke-width="3" stroke-linejoin="round"/>`;
+  else if (tChar === "G") inner = `<path d="M59,59 L77,77" stroke="${s}" stroke-width="11" stroke-linecap="round"/><path d="M59,59 L77,77" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="44" r="22" fill="#fff" stroke="${s}" stroke-width="4.5"/><circle cx="44" cy="44" r="13" fill="#faf5ff" stroke="${s}" stroke-width="3"/><path d="M44,35 L46,42 L53,44 L46,46 L44,53 L42,46 L35,44 L42,42 Z" fill="${t.accent}"/>`;
+  else inner = `<polygon points="19,52 80,24 62,76 47,60" fill="#fff" stroke="${s}" stroke-width="4.5" stroke-linejoin="round"/><polyline points="80,24 47,60 47,76 55,66" fill="none" stroke="${s}" stroke-width="4" stroke-linejoin="round"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="${t.accent}" stroke="${s}" stroke-width="5"/><path d="M16,38 A38,38 0 0,1 84,38 A42,32 0 0,0 16,38 Z" fill="#fff" opacity="0.24"/>${inner}</svg>`;
+}
+
+const cpQuestions = [
+  { q: "誰かと話すとき、自分のスタイルに近いのは？", choices: [
+    { text: "自分から話題を振って盛り上げるのが好き", pts: { h: 2, p: 2, w: 0, m: 0 } },
+    { text: "相手の話を聞きながらしっかり相づちを打つ", pts: { h: 0, p: 1, w: 2, m: 0 } },
+    { text: "必要なことや面白いと思ったことだけポツッと話す", pts: { h: 1, p: 0, w: 0, m: 2 } },
+    { text: "その場の流れにまかせてゆるく合わせる", pts: { h: 0, p: 1, w: 1, m: 2 } }
+  ]},
+  { q: "休日に誰かと出かけるとしたら、どう過ごすのが理想？", choices: [
+    { text: "しっかり予定を立ててアクティブにいろいろ回る", pts: { h: 2, p: 1, w: 0, m: 0 } },
+    { text: "美味しいものを食べながらゆっくりおしゃべりする", pts: { h: 0, p: 2, w: 2, m: 0 } },
+    { text: "気になる場所を気ままにぶらぶら散歩する", pts: { h: 0, p: 0, w: 1, m: 2 } },
+    { text: "その日の気分で直感的に行き先を決める", pts: { h: 1, p: 1, w: 0, m: 2 } }
+  ]},
+  { q: "仲良くなった相手との心地よい距離感は？", choices: [
+    { text: "毎日でもやり取りしたい、距離近めが嬉しい", pts: { h: 1, p: 2, w: 1, m: 0 } },
+    { text: "お互いの時間も大切にしつつ、会うときは全力で楽しむ", pts: { h: 2, p: 1, w: 0, m: 0 } },
+    { text: "頻繁に話さなくても信頼できる、マイペースな関係", pts: { h: 0, p: 0, w: 1, m: 2 } },
+    { text: "一緒にいて無言でも気まずくならない空気感", pts: { h: 0, p: 0, w: 2, m: 1 } }
+  ]},
+  { q: "相手が落ち込んでいたら、どう接することが多い？", choices: [
+    { text: "「大丈夫、なんとかなる！」と明るく励ます", pts: { h: 2, p: 2, w: 0, m: 0 } },
+    { text: "そばにいて、相手の話をじっくり聞く", pts: { h: 0, p: 0, w: 3, m: 0 } },
+    { text: "差し入れをしたり、さりげなく気分転換に誘う", pts: { h: 0, p: 1, w: 1, m: 1 } },
+    { text: "あえていつも通りに接して、変に気を遣わせない", pts: { h: 1, p: 0, w: 0, m: 2 } }
+  ]},
+  { q: "自分の性格で一番しっくりくるのは？", choices: [
+    { text: "思いついたらすぐ動く行動派", pts: { h: 3, p: 0, w: 0, m: 0 } },
+    { text: "人と関わることが好きな社交派", pts: { h: 0, p: 3, w: 0, m: 0 } },
+    { text: "周りの変化によく気づく気配り派", pts: { h: 0, p: 0, w: 3, m: 0 } },
+    { text: "自分の世界観やこだわりを持つマイペース派", pts: { h: 0, p: 0, w: 0, m: 3 } }
+  ]},
+  { q: "相手と意見や好みが違ったとき、どうなりがち？", choices: [
+    { text: "しっかり話し合って納得いくまで向き合う", pts: { h: 2, p: 0, w: 1, m: 0 } },
+    { text: "「そういう考え方もあるんだ」と面白がる", pts: { h: 0, p: 2, w: 0, m: 1 } },
+    { text: "相手の気持ちを優先して波風を立てない", pts: { h: 0, p: 0, w: 2, m: 1 } },
+    { text: "「人は人、自分は自分」と軽く割り切る", pts: { h: 0, p: 1, w: 0, m: 2 } }
+  ]}
+];
+
+let cpIdx = 0, cpRawStats = { h: 0, p: 0, w: 0, m: 0 }, cpMyName = "", cpMyCode = "", cpLastEntryMode = "myResult", cpLastMatchReport = "", cpClearConfirmTimer = null;
+
+function cpShowScreen(id) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function cpUpdateStartWidgets() {
+  const list = cpLoadHistory(), cnt = document.getElementById("cp-start-rank-count"); if (cnt) cnt.textContent = `${list.length}件`;
+  const sb = document.getElementById("cp-saved-bar"), sl = document.getElementById("cp-saved-bar-label"), d = cpDecodeProfile(cpMyCode);
+  if (sb && sl && d) { sb.style.display = "flex"; sl.textContent = `${d.name}（${cpTypeMaster[d.tChar].name}）`; } else if (sb) sb.style.display = "none";
+}
+function cpOpenSavedMyResult() { const d = cpDecodeProfile(cpMyCode); if (d) cpRenderMyResultScreen(d); }
+function cpOpenSetupScreen() { document.getElementById("cp-inp-my-name-quiz").value = cpMyName === "ななし" ? "" : cpMyName; cpShowScreen("cp-screen-setup"); }
+function cpOpenDirectCheckScreen() { document.getElementById("cp-err-direct").textContent = ""; if (cpMyCode) document.getElementById("cp-inp-direct-my-code").value = cpMyCode; cpShowScreen("cp-screen-direct"); }
+function cpStartQuiz() { cpMyName = document.getElementById("cp-inp-my-name-quiz").value.trim() || "ななし"; cpIdx = 0; cpRawStats = { h: 0, p: 0, w: 0, m: 0 }; cpShowScreen("cp-screen-quiz"); cpRenderQuestion(); }
+function cpRenderQuestion() {
+  const qData = cpQuestions[cpIdx], total = cpQuestions.length;
+  document.getElementById("cp-q-badge").textContent = `第 ${cpIdx + 1} 問 / 全 ${total} 問`;
+  const pct = Math.round((cpIdx / total) * 100);
+  document.getElementById("cp-q-pct").textContent = `${pct}%`;
+  document.getElementById("cp-progress-fill").style.width = `${pct}%`;
+  document.getElementById("cp-question-text").textContent = qData.q;
+  const listEl = document.getElementById("cp-choices-list"); listEl.innerHTML = "";
+  qData.choices.forEach((c, idx) => {
+    const btn = document.createElement("button"); btn.className = "choice-btn";
+    btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${c.text}</span>`;
+    btn.onclick = () => { cpRawStats.h+=c.pts.h; cpRawStats.p+=c.pts.p; cpRawStats.w+=c.pts.w; cpRawStats.m+=c.pts.m; cpIdx++; if (cpIdx<total) cpRenderQuestion(); else cpFinishQuiz(); };
+    listEl.appendChild(btn);
+  });
+}
+
+function cpEncodeProfile(name, tChar, h, p, w, m) {
+  const cn = (name || "ななし").trim().slice(0, 14), nb = new TextEncoder().encode(cn), ti = tChar.charCodeAt(0) - 65, pl = new Uint8Array(3 + nb.length + 1);
+  pl[0] = ((ti & 0x0F) << 4) | (h & 0x0F); pl[1] = ((p & 0x0F) << 4) | (w & 0x0F); pl[2] = ((m & 0x0F) << 4) | 0x05; pl.set(nb, 3);
+  let sum = 0x5A; for (let i = 0; i < pl.length - 1; i++) sum = (sum * 31 + pl[i]) & 0xFF; pl[pl.length - 1] = sum;
+  let bin = ""; for (let i = 0; i < pl.length; i++) bin += String.fromCharCode(pl[i]);
+  return "YK-" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function cpDecodeProfile(raw) {
+  const s = (raw || "").trim().replace(/\s+/g, ""); if (!/^yk-/i.test(s)) return null;
+  const b64url = s.slice(3); if (!/^[A-Za-z0-9\-_]+$/.test(b64url)) return null;
+  let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/"); while (b64.length % 4 !== 0) b64 += "=";
+  let bin; try { bin = atob(b64); } catch (e) { return null; } if (bin.length < 4) return null;
+  const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  let sum = 0x5A; for (let i = 0; i < bytes.length - 1; i++) sum = (sum * 31 + bytes[i]) & 0xFF; if (bytes[bytes.length - 1] !== sum) return null;
+  const tIdx = (bytes[0]>>4)&0x0F, h = bytes[0]&0x0F, p = (bytes[1]>>4)&0x0F, w = bytes[1]&0x0F, m = (bytes[2]>>4)&0x0F, ver = bytes[2]&0x0F;
+  if (ver !== 5 || tIdx < 0 || tIdx > 7 || h<1||h>9||p<1||p>9||w<1||w>9||m<1||m>9) return null;
+  let decodedName = "ななし"; try { decodedName = new TextDecoder("utf-8", { fatal: true }).decode(bytes.slice(3, bytes.length - 1)) || "ななし"; } catch (e) { return null; }
+  return { name: decodedName, tChar: String.fromCharCode(65 + tIdx), h, p, w, m, formatted: "YK-" + b64url };
+}
+
+function cpFinishQuiz() {
+  const clamp = v => Math.max(1, Math.min(9, Math.round(1 + (v / 10) * 8)));
+  const h = clamp(cpRawStats.h), p = clamp(cpRawStats.p), w = clamp(cpRawStats.w), m = clamp(cpRawStats.m);
+  const arr = [{k:"h",v:cpRawStats.h},{k:"p",v:cpRawStats.p},{k:"w",v:cpRawStats.w},{k:"m",v:cpRawStats.m}].sort((a,b)=>b.v-a.v);
+  const top = arr[0].k, sec = arr[1].k; let tChar = "D";
+  if (top === "h") tChar = (sec==="w")?"C":(sec==="m"?"B":"A"); else if (top === "p") tChar = (sec==="m")?"H":"D";
+  else if (top === "w") tChar = (sec==="m")?"F":"E"; else tChar = (sec==="h")?"B":(sec==="p"?"H":(sec==="w"?"F":"G"));
+  cpMyCode = cpEncodeProfile(cpMyName, tChar, h, p, w, m); cpSafeSet(CP_STORAGE_MY_CODE_KEY, cpMyCode);
+  cpUpdateStartWidgets(); cpRenderMyResultScreen(cpDecodeProfile(cpMyCode));
+}
+
+function cpRenderMyResultScreen(profile) {
+  const ti = cpTypeMaster[profile.tChar], hero = document.getElementById("cp-my-hero");
+  hero.style.background = ti.bg; hero.style.boxShadow = `0 4px 0 ${ti.shadow}`;
+  document.getElementById("cp-my-icon-frame").innerHTML = cpGetTypeIconSvg(profile.tChar);
+  document.getElementById("cp-my-name-pill").textContent = `${profile.name} さんのタイプ`;
+  document.getElementById("cp-my-type-name").textContent = ti.name;
+  document.getElementById("cp-my-type-desc").textContent = ti.desc;
+  document.getElementById("cp-my-code-display").textContent = profile.formatted;
+  document.getElementById("cp-my-copy-msg").textContent = "";
+  document.getElementById("cp-err-from-my").textContent = "";
+  const myBars = [
+    { label: "行動力", val: Math.round((profile.h/9)*100), color: "#ef949b" },
+    { label: "ノリ・社交性", val: Math.round((profile.p/9)*100), color: "#f4a3c7" },
+    { label: "やさしさ", val: Math.round((profile.w/9)*100), color: "#8ed495" },
+    { label: "マイペース度", val: Math.round((profile.m/9)*100), color: "#8aa0d8" }
+  ];
+  document.getElementById("cp-my-stats-bars").innerHTML = myBars.map(b => `<div class="stat-row"><span class="cp-stat-name">${b.label}</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${b.val}%; background:${b.color};"></div></div><span class="cp-stat-val">${b.val}%</span></div>`).join("");
+  cpShowScreen("cp-screen-my-result");
+}
+
+function cpCopyMyCode() { copyText(cpMyCode, document.getElementById("cp-my-copy-msg"), "コードをコピーしました。"); }
+function cpCheckFromMyResult() {
+  const errEl = document.getElementById("cp-err-from-my"); errEl.textContent = "";
+  const d1 = cpDecodeProfile(cpMyCode), d2 = cpDecodeProfile(document.getElementById("cp-inp-partner-code-from-my").value);
+  if (!d2) { errEl.textContent = "コードの形が正しくないようです。大文字・小文字を含めてご確認ください。"; return; }
+  cpLastEntryMode = "myResult"; cpShowMatchResult(d1, d2, true);
+}
+function cpCheckFromDirect() {
+  const errEl = document.getElementById("cp-err-direct"); errEl.textContent = "";
+  const d1 = cpDecodeProfile(document.getElementById("cp-inp-direct-my-code").value), d2 = cpDecodeProfile(document.getElementById("cp-inp-direct-partner-code").value);
+  if (!d1 || !d2) { errEl.textContent = "入力されたコードが正しくないようです。大文字・小文字を含めて確認してください。"; return; }
+  cpMyName = d1.name; cpMyCode = d1.formatted; cpSafeSet(CP_STORAGE_MY_CODE_KEY, cpMyCode); cpUpdateStartWidgets();
+  cpLastEntryMode = "direct"; cpShowMatchResult(d1, d2, true);
+}
+function cpBackToPartnerInput() {
+  if (cpLastEntryMode === "myResult" && cpDecodeProfile(cpMyCode)) { document.getElementById("cp-err-from-my").textContent = ""; cpShowScreen("cp-screen-my-result"); }
+  else if (cpLastEntryMode === "ranking") cpOpenRankingScreen();
+  else cpOpenDirectCheckScreen();
+}
+
+function cpShowMatchResult(d1, d2, saveRecord) {
+  const diffSum = Math.abs(d1.h-d2.h) + Math.abs(d1.p-d2.p) + Math.abs(d1.w-d2.w) + Math.abs(d1.m-d2.m);
+  const simScore = 100 - diffSum*2.5, supportSyn = Math.min(d1.h,d2.w)+Math.min(d2.h,d1.w), sparkSyn = Math.min(d1.p,d2.m)+Math.min(d2.p,d1.m), warmPair = Math.min(d1.w,d2.w)*2;
+  const totalScore = (d1.tChar===d2.tChar && d1.h===d2.h && d1.p===d2.p && d1.w===d2.w && d1.m===d2.m) ? 100 : Math.max(58, Math.min(99, Math.round(simScore*0.52 + (supportSyn+sparkSyn+warmPair)*1.1*0.72 + 16)));
+  const tempo = Math.max(45, Math.min(100, Math.round(48+(d1.p+d2.p)*2.1+(8-Math.abs(d1.p-d2.p))*1.8)));
+  const comfort = Math.max(45, Math.min(100, Math.round(46+(d1.w+d2.w)*2.3+(8-Math.abs(d1.m-d2.m))*1.6)));
+  const excitement = Math.max(45, Math.min(100, Math.round(48+(d1.h+d2.h+d1.m+d2.m)*1.2+Math.min(diffSum,14)*1.4)));
+  const support = Math.max(45, Math.min(100, Math.round(46+supportSyn*2.6+(d1.w+d2.w)*0.6)));
+  const relation = cpGetRelationInfo(d1.tChar, d2.tChar, [d1.tChar, d2.tChar].sort().join(""), totalScore, diffSum);
+
+  document.getElementById("cp-match-icon-1").innerHTML = cpGetTypeIconSvg(d1.tChar);
+  document.getElementById("cp-match-name-1").textContent = d1.name;
+  document.getElementById("cp-match-type-1").textContent = cpTypeMaster[d1.tChar].name.replace("タイプ", "");
+  document.getElementById("cp-match-icon-2").innerHTML = cpGetTypeIconSvg(d2.tChar);
+  document.getElementById("cp-match-name-2").textContent = d2.name;
+  document.getElementById("cp-match-type-2").textContent = cpTypeMaster[d2.tChar].name.replace("タイプ", "");
+  document.getElementById("cp-match-score-ring").style.background = `conic-gradient(#f4a3c7 0% ${totalScore}%, #edf1f8 ${totalScore}% 100%)`;
+  document.getElementById("cp-match-score").innerHTML = `${totalScore}<span>%</span>`;
+  document.getElementById("cp-match-title").textContent = relation.title;
+  document.getElementById("cp-match-catch").textContent = relation.catch;
+  document.getElementById("cp-match-desc").textContent = relation.desc;
+  document.getElementById("cp-match-friend-desc").textContent = relation.friend;
+  document.getElementById("cp-match-love-desc").textContent = relation.love;
+  document.getElementById("cp-match-topic").textContent = relation.topic;
+  document.getElementById("cp-match-copy-msg").textContent = "";
+
+  const bars = [{label:"会話のテンポ",val:tempo,color:"#8bbde8"},{label:"居心地の良さ",val:comfort,color:"#8ed495"},{label:"刺激・面白さ",val:excitement,color:"#f4a3c7"},{label:"支え合い度",val:support,color:"#edd06b"}];
+  document.getElementById("cp-match-bars").innerHTML = bars.map(b => `<div class="stat-row"><span class="cp-stat-name">${b.label}</span><div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${b.val}%; background:${b.color};"></div></div><span class="cp-stat-val">${b.val}%</span></div>`).join("");
+  cpLastMatchReport = `【相性診断結果】\n${d1.name} × ${d2.name}\n相性度：${totalScore}%「${relation.title}」\n（${relation.catch}）`;
+  if (saveRecord) cpSaveMatchToHistory(d1, d2, totalScore, relation.title);
+  cpShowScreen("cp-screen-match");
+}
+
+function cpSaveMatchToHistory(d1, d2, score, title) {
+  const pid = [d1.formatted, d2.formatted].sort().join("|");
+  let list = cpLoadHistory().filter(item => item.id !== pid);
+  list.unshift({ id: pid, code1: d1.formatted, code2: d2.formatted, name1: d1.name, name2: d2.name, tChar1: d1.tChar, tChar2: d2.tChar, score, title, ts: Date.now() });
+  cpSaveHistoryList(list);
+}
+function cpOpenRankingScreen() { cpResetClearBtn(); cpRenderRankingList(); cpShowScreen("cp-screen-ranking"); }
+function cpRenderRankingList() {
+  const list = cpLoadHistory().slice().sort((a,b) => b.score !== a.score ? b.score - a.score : b.ts - a.ts);
+  const c = document.getElementById("cp-ranking-container"), cb = document.getElementById("cp-btn-clear-all-rank");
+  if (list.length === 0) { c.innerHTML = `<div class="cp-empty-rank">まだ相性診断の履歴がありません。<br>他の人と相性を調べると、ここにランキング形式で保存されます。</div>`; cb.style.display = "none"; return; }
+  cb.style.display = "block";
+  c.innerHTML = `<div class="cp-rank-list">${list.map((item, idx) => {
+    const r = idx + 1, rc = r===1?"r1":(r===2?"r2":(r===3?"r3":""));
+    return `<div class="cp-rank-card" onclick="cpOpenHistoryDetail('${escapeAttr(item.id)}')"><div class="cp-rank-num ${rc}">${r}</div><div class="cp-rank-icons"><div class="cp-rank-icon-mini">${cpGetTypeIconSvg(item.tChar1)}</div><div class="cp-rank-icon-mini second">${cpGetTypeIconSvg(item.tChar2)}</div></div><div class="cp-rank-info"><div class="cp-rank-names">${escapeHtml(item.name1)} × ${escapeHtml(item.name2)}</div><div class="cp-rank-title">${escapeHtml(item.title)}</div></div><div class="cp-rank-score">${item.score}%</div><button type="button" class="cp-rank-del-btn" onclick="cpDeleteHistoryItem(event,'${escapeAttr(item.id)}')" title="削除">×</button></div>`;
+  }).join("")}</div>`;
+}
+function cpOpenHistoryDetail(pid) { const it = cpLoadHistory().find(x=>x.id===pid); if(!it) return; const d1=cpDecodeProfile(it.code1), d2=cpDecodeProfile(it.code2); if(!d1||!d2) return; cpLastEntryMode="ranking"; cpShowMatchResult(d1,d2,false); }
+function cpDeleteHistoryItem(e, pid) { e.stopPropagation(); cpSaveHistoryList(cpLoadHistory().filter(x=>x.id!==pid)); cpRenderRankingList(); }
+function cpConfirmClearAllHistory() {
+  const b = document.getElementById("cp-btn-clear-all-rank");
+  if (b.dataset.confirming === "1") { cpSaveHistoryList([]); cpResetClearBtn(); cpRenderRankingList(); }
+  else { b.dataset.confirming = "1"; b.textContent = "本当にすべて消しますか？（もう一度押すと削除）"; b.style.background = "#ffe8ea"; clearTimeout(cpClearConfirmTimer); cpClearConfirmTimer = setTimeout(cpResetClearBtn, 3500); }
+}
+function cpResetClearBtn() { const b = document.getElementById("cp-btn-clear-all-rank"); if(!b) return; b.dataset.confirming = "0"; b.textContent = "履歴をすべて消す"; b.style.background = "#eef2f9"; clearTimeout(cpClearConfirmTimer); }
+
+function cpGetRelationInfo(t1, t2, pairKey, score, diffSum) {
+  if (t1 === t2) {
+    const sm = {
+      A: { title: "全力疾走のダブルエンジン", catch: "似た者同士の熱血コンビ", desc: "お互いのエネルギーが共鳴し合う関係です。やりたいことが決まったときの推進力は抜群で、話しているだけで前向きなパワーが湧いてきます。", friend: "同じ目標に向かって競い合ったり、勢いで新しい遊びに飛び込んだりできる最高に熱い仲間になれます。", love: "気持ちが高まるとお互いに一直線！感情をストレートに伝え合える、情熱的でわかりやすい関係になります。", topic: "最近ハマっていることや、これから挑戦してみたいことについて熱く語り合ってみるのがおすすめです。" },
+      B: { title: "予測不能のアイデアコンビ", catch: "発想が響き合う不思議ペア", desc: "他の人とは少し違う視点やユーモアを共有できる関係です。何気ない雑談から思わぬ面白い企画やノリが生まれやすい相性です。", friend: "変なノリやマニアックな冗談がそのまま通じるので、一緒にいるとついつい長話してしまう気楽な友人になります。", love: "型にはまらないマイペースな関係に。2人だけの独特の合言葉やルールが増えていくのが楽しい相性です。", topic: "「もし不思議な力が使えたら？」のような自由なもしも話で盛り上がれそうです。" },
+      C: { title: "安心感抜群のツインタワー", catch: "頼りがいのある安定コンビ", desc: "お互いに落ち着きと責任感があり、無理なく信頼関係を築ける組み合わせです。一緒にいるだけで周囲にも安心感を与えます。", friend: "困ったときに一番に相談したくなる堅実な相棒です。約束を大切にするので、長く安定した付き合いが続きます。", love: "お互いに相手を大切に守り合う、誠実で穏やかな関係になります。落ち着いた安心感が魅力です。", topic: "お互いのこだわりや、普段大切にしているマイルールを話し合うと意気投合しやすいです。" },
+      D: { title: "笑顔が絶えないお祭りコンビ", catch: "明るさ2倍のムードメーカー", desc: "会話のテンポがとにかく良く、あっという間に時間が過ぎてしまう相性です。2人が集まると周りの空気まで自然と楽しくなります。", friend: "会うたびに話題が尽きず、どこへ行っても盛り上げ役になれる親友コンビ！休日の予定もすぐ埋まります。", love: "友達のような気さくさと恋のトキメキが同居する明るい関係。小さなことでも一緒に笑い合える相性です。", topic: "最近笑った出来事や、お気に入りの食べ物・スポットの話で一気に盛り上がれます。" },
+      E: { title: "世界一やさしい癒やしペア", catch: "ほっとできる穏やか空間", desc: "お互いに思いやりがあり、トゲのない優しい空気が流れる関係です。無理に会話を続けなくても、そばにいるだけで心が安らぎます。", friend: "疲れたときにふと会いたくなる癒やしの友だち。お互いに気を遣い合えるため、ずっと穏やかな関係が続きます。", love: "優しさがぶつかり合わない、とびきり甘い癒やし系の関係に。さりげない気遣いを喜び合える温かい相性です。", topic: "好きな甘いものや、休日ののんびりした過ごし方を共有するとほっこりできそうです。" },
+      F: { title: "言葉少なに分かり合う相棒", catch: "静かな信頼で結ばれる関係", desc: "べったりしすぎない心地よい距離感を自然に保てる2人です。多くを語らなくても「きっとこう考えているな」と察し合えます。", friend: "お互いのプライバシーや一人の時間を尊重できる大人の友人関係。久しぶりの会話でもすんなり馴染みます。", love: "派手さはなくても、心の奥で深く信頼し合う一途な関係。二人きりの静かな時間を大切にできる相性です。", topic: "最近気になった作品や、静かな夜に考えていることなどをゆっくり話してみてください。" },
+      G: { title: "ディープな世界を共有する仲間", catch: "こだわりが響き合う探究ペア", desc: "好きなことへの熱量や観察眼が似ており、マニアックな話題でも深く語り合える相性です。他の人には見えない面白さを見つけられます。", friend: "趣味や考察を何時間でも語り明かせる同志！お互いの知識や視点をリスペクトし合える関係です。", love: "相手の内面や細かい変化によく気づくため、「この人は自分のことをわかってくれる」と強く惹かれ合う関係です。", topic: "自分が一番詳しいジャンルや、ずっと気になっている謎・こだわりを共有するのがおすすめです。" },
+      H: { title: "風のように軽やかな自由ペア", catch: "縛られない心地よい関係", desc: "お互いに相手の自由さを尊重できるため、変な気疲れが一切ない組み合わせです。気まぐれに集まっても不思議としっくりきます。", friend: "思い立ったときにパッと声を掛け合える、フットワークの軽いともだち。束縛しないので長続きします。", love: "風通しが良く、お互いに自然体でいられる自由な恋愛相性。新鮮な驚きを楽しみながらマイペースに歩めます。", topic: "今一番気になっている場所や、思いつきでやってみたい小さな遊びについて話してみましょう。" }
+    };
+    return sm[t1];
+  }
+  const pm = {
+    AD: { title: "最強の盛り上げタッグ", catch: "明るさと行動力が噛み合う相性", friend: "一人がアイデアを出してもう一人がすぐ動く、イベントで無敵のコンビです。", love: "ドキドキ感と笑顔が絶えない王道のアクティブカップルになりやすい相性です。" },
+    AE: { title: "引っ張る人×支える人の名コンビ", catch: "頼もしさと優しさのベストバランス", friend: "勢いよく走る側を、温かいフォローでしっかり支えてくれる頼もしい友だち関係。", love: "守りたくなる可愛さと、頼りたくなるカッコよさが綺麗に噛み合う相性です。" },
+    AF: { title: "熱とクールが響き合う相棒", catch: "お互いの弱点を補い合える関係", friend: "熱血側が道を切り開き、クール側が冷静にフォローする映画の相棒のような関係。", love: "普段はクールな側が、まっすぐな好意に押されて少しずつ心を開いていく甘い相性です。" },
+    BC: { title: "自由な発想×確かな安心感", catch: "のびのびと羽を伸ばせる相性", friend: "マイペースなボケや思いつきを、大きな器で優しく受け止めてくれる安定コンビ。", love: "振り回されるのも悪くないと思える包容力があり、安心感の中で甘えられる関係です。" },
+    BD: { title: "話題が尽きないひらめきペア", catch: "ノリとアイデアで楽しくなれる関係", friend: "次から次へと楽しい会話が飛び出し、周りの人まで巻き込んで笑える相性です。", love: "一緒にいて退屈することが一切ない、毎日がちょっとしたお祭りのような関係です。" },
+    CF: { title: "静かで揺るがない信頼コンビ", catch: "落ち着いた大人な相性", friend: "余計なトラブルが起きにくく、背中を預けて安心して付き合える信頼関係。", love: "言葉を交わすたびに信頼が深まっていく、派手さ以上に絆が強い穏やかな関係です。" },
+    DE: { title: "陽だまりのような仲良しペア", catch: "明るさと癒やしが調和する関係", friend: "おしゃべり好きな人と聞き上手な人の理想的な関係。何度会っても心地よいです。", love: "お互いの笑顔を見るだけで元気になれる、ほのぼのとした温かい恋愛相性です。" },
+    DG: { title: "新しい世界を広げ合うコンビ", catch: "外向きの明るさ×深いこだわり", friend: "自分にはない世界を相手が見せてくれるため、話すたびに視野が広がる友人関係。", love: "無邪気な明るさに惹かれたり、ミステリアスな横顔にドキッとしたりする魅力的な相性です。" },
+    EF: { title: "穏やかで誠実な心の支え", catch: "焦らずじっくり深まる関係", friend: "お互いに相手を急かさないため、静かな安心感の中で友情が育っていきます。", love: "不器用でも誠実に思い合える、優しさと落ち着きに満ちた一途な恋愛相性です。" },
+    GH: { title: "つかみどころのない絶妙ペア", catch: "お互いの個性を面白がれる関係", friend: "普通の常識に縛られず、マイペース同士で不思議と気が合う面白い組み合わせ。", love: "近づきすぎず離れすぎず、ミステリアスな魅力に惹かれ続ける独特な恋愛相性です。" }
+  };
+  let base = pm[pairKey];
+  if (!base) {
+    if (score >= 88) base = { title: "息ぴったりのベストパートナー", catch: "自然体で惹かれ合う好相性", friend: "会話のリズムや気遣いのポイントが自然に噛み合い、一緒にいてストレスのない親友になれます。", love: "無理をして背伸びをしなくても好意が伝わりやすく、どんどん距離が縮まる好相性です。" };
+    else if (diffSum >= 12) base = { title: "刺激をくれ合う凸凹コンビ", catch: "違いがあるからこそ面白い関係", friend: "自分と違う考え方に「なるほど！」と驚かされることが多く、頼れる良き相棒になれます。", love: "自分にはない魅力に惹かれやすく、お互いの足りない部分を自然と補い合える恋愛相性です。" };
+    else base = { title: "心地よいリズムのともだち", catch: "無理なく寄り添えるバランス相性", friend: "気負わずラフに話せるちょうどいい距離感で、いつの間にかそばにいる仲良しになれます。", love: "友情の延長線上のように自然体で好きになりやすく、穏やかに愛情を育てられる相性です。" };
+  }
+  const desc = score >= 88 ? "お互いの良さが自然と引き出される、とても噛み合わせの良い組み合わせです。一緒に過ごしたり会話を重ねたりするほど、安心感と楽しさがぐんぐん増えていきます。"
+    : (diffSum >= 12 ? "自分にはない視点や行動パターンを相手が持っているため、話していると新しい発見がたくさんある関係です。違いを面白がることで、頼もしい名コンビになれます。"
+    : "価値観やテンポに共通点が多く、変に気を張らずに素の自分でいられる相性です。話題を共有しながら、少しずつ距離を縮めていくのにぴったりです。");
+  const topics = [
+    "お互いの好きな食べ物や、よく過ごすお気に入りの場所について話してみると意外な共通点が見つかりそうです。",
+    "「最近ちょっと嬉しかったこと」を1つずつ紹介し合うと、2人らしい良い空気が作れます。",
+    "もし2人でどこかへ出かけるならどこに行くか、行き先を相談してみると盛り上がれそうです。"
+  ];
+  return { title: base.title, catch: base.catch, desc, friend: base.friend, love: base.love, topic: topics[(t1.charCodeAt(0)+t2.charCodeAt(0))%topics.length] };
+}
+
+function cpCopyMatchResult() { copyText(cpLastMatchReport, document.getElementById("cp-match-copy-msg"), "相性結果をコピーしました。"); }
+function copyText(text, msgEl, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(()=>{msgEl.textContent=okMsg;}).catch(()=>fbCopy(text,msgEl,okMsg)); }
+  else fbCopy(text,msgEl,okMsg);
+}
+function fbCopy(t, el, ok) {
+  const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); el.textContent=ok; }catch(e){ el.textContent="コピーに失敗しました。"; }
+  document.body.removeChild(ta);
+}
+
+(function cpInit() {
+  const saved = cpSafeGet(CP_STORAGE_MY_CODE_KEY);
+  if (saved) { const d = cpDecodeProfile(saved); if (d) { cpMyCode = d.formatted; cpMyName = d.name; } }
+  cpUpdateStartWidgets();
+})();
+</script>
+</body>
+</html>
